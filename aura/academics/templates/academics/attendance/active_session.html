@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Sessão de Presença Ativa{% endblock %}
+{% block content %}
+<div class="container mt-4 text-center">
+    <h2>Sessão: {{ session.routine.teaching_group.name }}</h2>
+    <h5 class="text-muted">Aponte a câmera do aplicativo para registrar presença.</h5>
+    
+    <div class="my-4">
+        <canvas id="qrCanvas"></canvas>
+    </div>
+    
+    <div class="progress mb-4" style="height: 10px; max-width: 300px; margin: 0 auto;">
+        <div id="qrProgress" class="progress-bar progress-bar-striped progress-bar-animated bg-info" role="progressbar" style="width: 100%"></div>
+    </div>
+    
+    <div class="row mt-5 text-start">
+        <div class="col-md-6 offset-md-3">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Alunos Presentes</h5>
+                    <span class="badge bg-success rounded-pill" id="presentCount">0</span>
+                </div>
+                <ul class="list-group list-group-flush" id="presentList">
+                    <!-- Loaded via JS -->
+                </ul>
+                <div class="card-footer text-muted" id="absentCount">
+                    Ausentes: Calculando...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form action="{% url 'end_session' session.id %}" method="POST" class="mt-4">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger btn-lg">Encerrar Chamada</button>
+    </form>
+</div>
+
+<!-- QR Code Library -->
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+
+<script>
+    const sessionId = {{ session.id }};
+    const refreshInterval = {{ qr_refresh_interval }}; // in milliseconds
+    const qrCanvas = document.getElementById('qrCanvas');
+    const presentList = document.getElementById('presentList');
+    let progressInterval;
+    
+    function updateQRCode() {
+        fetch(`/academics/api/session/${sessionId}/qr/`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.payload) {
+                    QRCode.toCanvas(qrCanvas, data.payload, { width: 300 }, function(error) {
+                        if (error) console.error(error);
+                    });
+                    resetProgressBar();
+                } else {
+                    console.error("Error generating QR:", data.error);
+                }
+            });
+    }
+
+    function resetProgressBar() {
+        clearInterval(progressInterval);
+        const bar = document.getElementById('qrProgress');
+        let width = 100;
+        const step = 100 / (refreshInterval / 100); 
+        
+        progressInterval = setInterval(() => {
+            width -= step;
+            bar.style.width = Math.max(0, width) + '%';
+        }, 100);
+    }
+
+    function fetchStatus() {
+        fetch(`/academics/api/session/${sessionId}/status/`)
+            .then(response => response.json())
+            .then(data => {
+                presentList.innerHTML = '';
+                document.getElementById('presentCount').innerText = data.present.length;
+                document.getElementById('absentCount').innerText = `Ausentes: ${data.absent_count}`;
+                
+                data.present.forEach(student => {
+                    const li = document.createElement('li');
+                    li.className = 'list-group-item d-flex justify-content-between align-items-center';
+                    li.innerHTML = `${student.name} <span class="badge bg-light text-dark">${student.time}</span>`;
+                    presentList.appendChild(li);
+                });
+            });
+    }
+
+    // Initial load
+    updateQRCode();
+    fetchStatus();
+
+    // Polling intervals
+    setInterval(updateQRCode, refreshInterval);
+    setInterval(fetchStatus, 3000); // Check for new students every 3s
+</script>
+{% endblock %}

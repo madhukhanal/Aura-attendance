@@ -22,6 +22,7 @@ from users.forms import BootstrapAuthenticationForm
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path("accounts/", include("allauth.urls")),
     path("", include("users.urls")),
     path("academics/", include("academics.urls")),
     path(

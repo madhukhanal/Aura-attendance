@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Pré-visualizar Importação{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Pré-visualizar Importação</h2>
+    <p class="text-muted">Abaixo está o resultado da simulação (Dry Run). <strong>Nenhum dado foi salvo ainda.</strong></p>
+
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card text-white bg-success mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Linhas Válidas</h5>
+                    <p class="card-text display-4">{{ valid_count }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card text-white bg-danger mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Linhas com Erro</h5>
+                    <p class="card-text display-4">{{ error_count }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if error_count > 0 %}
+    <div class="card border-danger mb-4">
+        <div class="card-header bg-danger text-white">Relatório de Erros por Linha</div>
+        <ul class="list-group list-group-flush" style="max-height: 300px; overflow-y: auto;">
+            {% for row_num, error_msg in errors.items %}
+            <li class="list-group-item"><strong>Linha {{ row_num }}:</strong> {{ error_msg }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+        <div class="d-flex justify-content-between mt-4">
+            <a href="{% url 'upload_import' %}" class="btn btn-outline-secondary">Cancelar e Voltar</a>
+            {% if valid_count > 0 %}
+                <button type="submit" class="btn btn-success btn-lg">Confirmar e Importar {{ valid_count }} registros</button>
+            {% else %}
+                <button type="button" class="btn btn-secondary btn-lg" disabled>Nada para importar</button>
+            {% endif %}
+        </div>
+    </form>
+</div>
+{% endblock %}

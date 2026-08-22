@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Meu Desempenho (Aluno)</h2>
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <div class="card text-center p-4">
+                <h3 class="display-4">{{ summary.overall_percentage|floatformat:1 }}%</h3>
+                <p class="text-muted">Presença Geral</p>
+                {% if summary.is_at_risk %}
+                <span class="badge bg-danger">Em Risco de Reprovação</span>
+                {% else %}
+                <span class="badge bg-success">Regular</span>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="card p-4">
+                <h4>Estatísticas</h4>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Total de Aulas
+                        <span class="badge bg-primary rounded-pill">{{ summary.total_eligible }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Presenças
+                        <span class="badge bg-success rounded-pill">{{ summary.total_present }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Faltas
+                        <span class="badge bg-danger rounded-pill">{{ summary.total_eligible|add:"-"|add:summary.total_present }}</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <h4 class="mt-5">Histórico Recente</h4>
+    <table class="table table-striped mt-3">
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th>Disciplina</th>
+                <th>Status</th>
+                <th>Distância (m)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for record in records %}
+            <tr>
+                <td>{{ record.session.date }}</td>
+                <td>{{ record.session.routine.subject.name }}</td>
+                <td>
+                    <span class="badge bg-success">PRESENTE</span>
+                </td>
+                <td>{{ record.distance_meters|default:"-"|floatformat:1 }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" class="text-center">Nenhum registro encontrado.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

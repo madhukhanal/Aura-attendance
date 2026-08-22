@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Relatórios de Risco{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Análise de Risco de Frequência</h2>
+    <p class="text-muted">Alunos com frequência geral abaixo de {{ threshold }}%.</p>
+
+    <div class="d-flex justify-content-between mb-4">
+        <form class="d-flex" method="GET">
+            <label for="threshold" class="me-2 align-self-center">Limiar (%):</label>
+            <input type="number" name="threshold" value="{{ threshold }}" class="form-control me-2" style="width: 80px;" min="1" max="100">
+            <button type="submit" class="btn btn-outline-primary">Filtrar</button>
+        </form>
+        <a href="{% url 'export_risk_report' %}?threshold={{ threshold }}" class="btn btn-success">Exportar CSV</a>
+    </div>
+
+    <div class="card">
+        <table class="table table-striped table-hover mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Aluno</th>
+                    <th>Email</th>
+                    <th>Aulas Previstas</th>
+                    <th>Presenças</th>
+                    <th>Faltas</th>
+                    <th>Frequência</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in at_risk_students %}
+                <tr>
+                    <td>{{ row.student.get_full_name|default:row.student.username }}</td>
+                    <td>{{ row.student.email }}</td>
+                    <td>{{ row.total_eligible }}</td>
+                    <td>{{ row.total_present }}</td>
+                    <td><span class="text-danger">{{ row.total_absent }}</span></td>
+                    <td>
+                        <span class="badge {% if row.percentage < 50 %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                            {{ row.percentage }}%
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-4 text-muted">Nenhum aluno abaixo do limiar configurado.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

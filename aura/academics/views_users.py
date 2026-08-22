@@ -1,0 +1,143 @@
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
+from django.http import HttpResponseForbidden
+from django.contrib.auth import get_user_model
+from django.contrib import messages
+from academics.forms import AdminStudentForm, AdminTeacherForm
+from academics.models import AuditLog
+
+User = get_user_model()
+
+def _is_admin(user):
+    return getattr(user, 'role', None) == User.Role.ADMIN
+
+def _log_audit(user, action, target_model, target_id=None, details=None):
+    AuditLog.objects.create(
+        user=user,
+        action=action,
+        target_model=target_model,
+        target_id=target_id,
+        details=details
+    )
+
+@login_required
+def manage_users_list(request):
+    if not _is_admin(request.user):
+        return HttpResponseForbidden()
+    
+    students = User.objects.filter(role=User.Role.ALUNO)
+    teachers = User.objects.filter(role=User.Role.PROFESSOR)
+    return render(request, "academics/users/list.html", {"students": students, "teachers": teachers})
+
+
+@login_required
+def add_student(request):
+    if not _is_admin(request.user):
+        return HttpResponseForbidden()
+
+    if request.method == "POST":
+        form = AdminStudentForm(request.POST)
+        if form.is_valid():
+            student = form.save()
+            _log_audit(
+                request.user, 
+                "USER_CREATED", 
+                "User", 
+                student.id, 
+                {"role": "ALUNO", "email": student.email}
+            )
+            if form.cleaned_data.get('section'):
+                _log_audit(
+                    request.user,
+                    "SECTION_ASSIGNED",
+                    "User",
+                    student.id,
+                    {"section_id": form.cleaned_data.get('section').id}
+                )
+            messages.success(request, "Estudante criado com sucesso.")
+            return redirect("manage_users_list")
+    else:
+        form = AdminStudentForm()
+
+    return render(request, "academics/users/form.html", {"form": form, "title": "Adicionar Estudante"})
+
+
+@login_required
+def edit_student(request, user_id):
+    if not _is_admin(request.user):
+        return HttpResponseForbidden()
+
+    student = get_object_or_404(User, id=user_id, role=User.Role.ALUNO)
+
+    if request.method == "POST":
+        form = AdminStudentForm(request.POST, instance=student)
+        if form.is_valid():
+            student = form.save()
+            _log_audit(
+                request.user, 
+                "USER_MODIFIED", 
+                "User", 
+                student.id, 
+                {"role": "ALUNO", "email": student.email}
+            )
+            messages.success(request, "Estudante atualizado com sucesso.")
+            return redirect("manage_users_list")
+    else:
+        # Pre-fill section if any
+        initial = {}
+        active_membership = student.section_memberships.filter(is_active=True).first()
+        if active_membership:
+            initial['section'] = active_membership.section
+        form = AdminStudentForm(instance=student, initial=initial)
+
+    return render(request, "academics/users/form.html", {"form": form, "title": "Editar Estudante"})
+
+
+@login_required
+def add_teacher(request):
+    if not _is_admin(request.user):
+        return HttpResponseForbidden()
+
+    if request.method == "POST":
+        form = AdminTeacherForm(request.POST)
+        if form.is_valid():
+            teacher = form.save()
+            _log_audit(
+                request.user, 
+                "USER_CREATED", 
+                "User", 
+                teacher.id, 
+                {"role": "PROFESSOR", "email": teacher.email}
+            )
+            messages.success(request, "Professor criado com sucesso.")
+            return redirect("manage_users_list")
+    else:
+        form = AdminTeacherForm()
+
+    return render(request, "academics/users/form.html", {"form": form, "title": "Adicionar Professor"})
+
+
+@login_required
+def edit_teacher(request, user_id):
+    if not _is_admin(request.user):
+        return HttpResponseForbidden()
+
+    teacher = get_object_or_404(User, id=user_id, role=User.Role.PROFESSOR)
+
+    if request.method == "POST":
+        form = AdminTeacherForm(request.POST, instance=teacher)
+        if form.is_valid():
+            teacher = form.save()
+            _log_audit(
+                request.user, 
+                "USER_MODIFIED", 
+                "User", 
+                teacher.id, 
+                {"role": "PROFESSOR", "email": teacher.email}
+            )
+            messages.success(request, "Professor atualizado com sucesso.")
+            return redirect("manage_users_list")
+    else:
+        form = AdminTeacherForm(instance=teacher)
+
+    return render(request, "academics/users/form.html", {"form": form, "title": "Editar Professor"})

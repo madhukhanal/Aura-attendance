@@ -23,6 +23,8 @@ def signup(request):
 
 @login_required
 def dashboard(request):
+    if getattr(request.user, "is_admin", None) and request.user.is_admin():
+        return redirect("/admin/")
     if getattr(request.user, "is_professor", None) and request.user.is_professor():
         return redirect("professor_overview")
     return redirect("aluno_overview")

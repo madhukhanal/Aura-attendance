@@ -1,62 +1,67 @@
 from django import forms
+from django.contrib.auth import get_user_model
+from academics.models import Section, StudentSectionMembership
+from users.models import AllowedEmailDomain
+from django.core.exceptions import ValidationError
 
-from .models import ClassGroup, Enrollment, Schedule, Subject
+User = get_user_model()
 
 
-class SubjectForm(forms.ModelForm):
+class AdminStudentForm(forms.ModelForm):
+    section = forms.ModelChoiceField(
+        queryset=Section.objects.all(),
+        required=False,
+        label="Turma/Section"
+    )
+
     class Meta:
-        model = Subject
-        fields = ("code", "name")
+        model = User
+        fields = ['first_name', 'last_name', 'email']
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        for _, field in self.fields.items():
-            field.widget.attrs["class"] = "form-control"
+    def clean_email(self):
+        email = self.cleaned_data.get('email')
+        if email:
+            domain = email.split('@')[-1].lower()
+            if not AllowedEmailDomain.objects.filter(domain=domain, is_active=True).exists():
+                raise ValidationError("Este domínio de e-mail não é permitido pela instituição.")
+        return email
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        user.username = user.email.split('@')[0]
+        user.role = User.Role.ALUNO
+        if not user.pk:
+            user.set_password("changeme123")
+        
+        if commit:
+            user.save()
+            section = self.cleaned_data.get('section')
+            if section:
+                # Assign section, this will deactivate other active sections due to model save() logic
+                StudentSectionMembership.objects.create(student=user, section=section, is_active=True)
+        return user
 
 
-class ClassGroupForm(forms.ModelForm):
+class AdminTeacherForm(forms.ModelForm):
     class Meta:
-        model = ClassGroup
-        fields = ("subject", "name")
+        model = User
+        fields = ['first_name', 'last_name', 'email']
 
-    def __init__(self, *args, **kwargs):
-        user = kwargs.pop("user", None)
-        super().__init__(*args, **kwargs)
-        self.fields["name"].widget.attrs["class"] = "form-control"
-        self.fields["subject"].widget.attrs["class"] = "form-select"
-        if user is not None:
-            self.fields["subject"].queryset = Subject.objects.filter(professor=user).order_by("code")
+    def clean_email(self):
+        email = self.cleaned_data.get('email')
+        if email:
+            domain = email.split('@')[-1].lower()
+            if not AllowedEmailDomain.objects.filter(domain=domain, is_active=True).exists():
+                raise ValidationError("Este domínio de e-mail não é permitido pela instituição.")
+        return email
 
-
-class ScheduleForm(forms.ModelForm):
-    class Meta:
-        model = Schedule
-        fields = ("class_group", "weekday", "start_time", "end_time")
-        widgets = {
-            "start_time": forms.TimeInput(attrs={"type": "time"}),
-            "end_time": forms.TimeInput(attrs={"type": "time"}),
-        }
-
-    def __init__(self, *args, **kwargs):
-        user = kwargs.pop("user", None)
-        super().__init__(*args, **kwargs)
-        self.fields["class_group"].widget.attrs["class"] = "form-select"
-        self.fields["weekday"].widget.attrs["class"] = "form-select"
-        self.fields["start_time"].widget.attrs["class"] = "form-control"
-        self.fields["end_time"].widget.attrs["class"] = "form-control"
-        if user is not None:
-            self.fields["class_group"].queryset = ClassGroup.objects.filter(professor=user).select_related("subject")
-
-
-class EnrollmentForm(forms.ModelForm):
-    class Meta:
-        model = Enrollment
-        fields = ("class_group", "student")
-
-    def __init__(self, *args, **kwargs):
-        user = kwargs.pop("user", None)
-        super().__init__(*args, **kwargs)
-        self.fields["class_group"].widget.attrs["class"] = "form-select"
-        self.fields["student"].widget.attrs["class"] = "form-select"
-        if user is not None:
-            self.fields["class_group"].queryset = ClassGroup.objects.filter(professor=user).select_related("subject")
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        user.username = user.email.split('@')[0]
+        user.role = User.Role.PROFESSOR
+        if not user.pk:
+            user.set_password("changeme123")
+        
+        if commit:
+            user.save()
+        return user

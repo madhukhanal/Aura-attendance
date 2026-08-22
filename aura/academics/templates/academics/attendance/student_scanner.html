@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block title %}Registrar Presença{% endblock %}
+{% block content %}
+<div class="container mt-4 text-center">
+    <h2>Registrar Presença</h2>
+    
+    <div id="statusAlert" class="alert d-none mt-3"></div>
+
+    <div id="reader-container" class="my-4 mx-auto" style="max-width: 500px;">
+        <div id="reader" width="600px"></div>
+    </div>
+    
+    <div id="loading" class="d-none">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Processando...</span>
+        </div>
+        <p class="mt-2">Validando sua localização e dispositivo...</p>
+    </div>
+</div>
+
+<!-- HTML5 QR Code Library -->
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+
+<script>
+    let html5QrcodeScanner;
+    
+    function showStatus(message, isError) {
+        const alert = document.getElementById('statusAlert');
+        alert.className = `alert mt-3 ${isError ? 'alert-danger' : 'alert-success'}`;
+        alert.innerText = message;
+        alert.classList.remove('d-none');
+    }
+
+    function onScanSuccess(decodedText, decodedResult) {
+        // Stop scanning to prevent multiple hits
+        if (html5QrcodeScanner) {
+            html5QrcodeScanner.clear();
+        }
+        
+        document.getElementById('reader-container').classList.add('d-none');
+        document.getElementById('loading').classList.remove('d-none');
+        
+        // 1. Get GPS Location
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    sendCheckinRequest(decodedText, position.coords.latitude, position.coords.longitude);
+                },
+                function(error) {
+                    // Send without GPS if blocked (server will reject if GPS is required)
+                    sendCheckinRequest(decodedText, null, null);
+                },
+                { enableHighAccuracy: true, timeout: 5000 }
+            );
+        } else {
+            sendCheckinRequest(decodedText, null, null);
+        }
+    }
+    
+    function sendCheckinRequest(qrPayload, lat, lon) {
+        // Retrieve the device token from localStorage (set during Phase 3 device binding)
+        const deviceToken = localStorage.getItem('device_token') || null;
+        
+        fetch("{% url 'api_student_checkin' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({
+                qr_payload: qrPayload,
+                device_token: deviceToken,
+                lat: lat,
+                lon: lon
+            })
+        })
+        .then(response => response.json().then(data => ({status: response.status, body: data})))
+        .then(result => {
+            document.getElementById('loading').classList.add('d-none');
+            
+            if (result.status === 200) {
+                showStatus(result.body.message, false);
+            } else {
+                showStatus(result.body.error || "Ocorreu um erro desconhecido.", true);
+                
+                // Provide a button to try again
+                const btn = document.createElement('button');
+                btn.className = "btn btn-primary mt-3";
+                btn.innerText = "Tentar Novamente";
+                btn.onclick = () => location.reload();
+                document.getElementById('statusAlert').appendChild(btn);
+            }
+        })
+        .catch(error => {
+            document.getElementById('loading').classList.add('d-none');
+            showStatus("Erro de rede. Verifique sua conexão.", true);
+        });
+    }
+
+    function onScanFailure(error) {
+        // ignore continuous scan failures
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        html5QrcodeScanner = new Html5QrcodeScanner(
+            "reader",
+            { fps: 10, qrbox: {width: 250, height: 250} },
+            /* verbose= */ false
+        );
+        html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+    });
+</script>
+{% endblock %}

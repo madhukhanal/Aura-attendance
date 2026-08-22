@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard do Professor{% endblock %}
+{% block content %}
+<div class="container mt-5">
+    <h2>Dashboard de Presença</h2>
+    
+    {% if error %}
+    <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    {% if active_session %}
+        <div class="card bg-success text-white mb-4">
+            <div class="card-body">
+                <h4 class="card-title">Sessão em Andamento</h4>
+                <p class="card-text">Turma: {{ active_session.routine.teaching_group.name }}</p>
+                <a href="{% url 'active_session' active_session.id %}" class="btn btn-light">Ver QR Code</a>
+            </div>
+        </div>
+    {% else %}
+        {% if routine %}
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h4 class="card-title">Aula Atual: {{ routine.teaching_group.name }}</h4>
+                    <p class="card-text">Matéria: {{ routine.subject.name }} ({{ routine.subject.code }})</p>
+                    <p class="card-text">Horário: {{ routine.start_time|time:"H:i" }} - {{ routine.end_time|time:"H:i" }}</p>
+                    
+                    <form action="{% url 'start_session' %}" method="POST" id="startSessionForm">
+                        {% csrf_token %}
+                        <input type="hidden" name="lat" id="latInput">
+                        <input type="hidden" name="lon" id="lonInput">
+                        <button type="button" class="btn btn-primary" onclick="getLocationAndStart()">Iniciar Chamada</button>
+                    </form>
+                    <div id="gpsStatus" class="mt-2 text-muted"></div>
+                </div>
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                Nenhuma aula agendada para este horário.
+            </div>
+        {% endif %}
+    {% endif %}
+</div>
+
+<script>
+function getLocationAndStart() {
+    const status = document.getElementById('gpsStatus');
+    status.innerText = "Obtendo localização GPS...";
+    
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+                document.getElementById('latInput').value = position.coords.latitude;
+                document.getElementById('lonInput').value = position.coords.longitude;
+                document.getElementById('startSessionForm').submit();
+            },
+            function(error) {
+                status.innerText = "Erro ao obter localização. Permita o acesso ao GPS no navegador.";
+            }
+        );
+    } else {
+        status.innerText = "Geolocalização não é suportada por este navegador.";
+    }
+}
+</script>
+{% endblock %}
