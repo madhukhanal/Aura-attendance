@@ -1,2 +1,11 @@
-Django>=5.0,<6.1
+Django>=5.0,<6.2
 django-allauth>=0.61.1
+requests>=2.30.0
+pandas>=2.0.0
+openpyxl>=3.1.0
+djangorestframework>=3.14.0
+Pillow>=10.0.0
+python-dotenv>=1.0.0
+qrcode>=7.4.2
+# Test-only: decode generated QR PNGs to verify they are real, scannable codes
+opencv-python-headless>=4.8.0

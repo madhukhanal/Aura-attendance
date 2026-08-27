@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block title %}{% trans "Session report" %} — {{ session.routine.subject.name }}{% endblock %}
+
+{% block content %}
+<div class="page-head d-flex flex-wrap justify-content-between align-items-start gap-3">
+  <div>
+    <span class="eyebrow">{% trans "Attendance report" %}</span>
+    <h1 class="h3 mb-1">
+      {{ session.routine.subject.name }}
+      <span class="text-muted fw-mono fs-6">{{ session.routine.subject.code }}</span>
+    </h1>
+    <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
+      {% if session.is_active %}
+        <span class="pill pill--good">● {% trans "Live" %}</span>
+      {% else %}
+        <span class="pill">✓ {% trans "Completed" %}</span>
+      {% endif %}
+      <span class="badge-soft badge-soft--lavender">{{ routine.class_type }}</span>
+      {% for section in sections %}
+        <span class="badge-soft badge-soft--mint">{{ section.name }}</span>
+      {% empty %}
+        <span class="text-muted small">{{ routine.teaching_group.name }}</span>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="text-end">
+    {% if session.is_active %}
+      <a href="{% url 'active_session' session.id %}" class="btn btn-primary">{% trans "Back to live session" %}</a>
+    {% else %}
+      <a href="{% url 'professor_overview' %}" class="btn btn-outline-secondary">{% trans "Back to dashboard" %}</a>
+    {% endif %}
+  </div>
+</div>
+
+{# Lesson facts — plain report styling (§20), never the QR screen. #}
+<div class="card mb-4">
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-sm-6 col-lg-3">
+        <div class="text-muted small text-uppercase">{% trans "Date" %}</div>
+        <div class="fw-semibold">{{ start_local|date:"D, d M Y" }}</div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="text-muted small text-uppercase">{% trans "Scheduled" %}</div>
+        <div class="fw-semibold fw-mono">{{ routine.start_time|time:"H:i" }}–{{ routine.end_time|time:"H:i" }}</div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="text-muted small text-uppercase">{% trans "Ran" %}</div>
+        <div class="fw-semibold fw-mono">
+          {{ start_local|time:"H:i" }}{% if end_local %}–{{ end_local|time:"H:i" }}{% else %}– …{% endif %}
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="text-muted small text-uppercase">{% trans "Duration" %}</div>
+        <div class="fw-semibold fw-mono">{{ duration_label|default:"—" }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# Present / Late / Absent summary (§11). Progress ring for the attendance
+   rate (brief) alongside colored stat tiles for the counts. All values come
+   from the existing `summary` context — no view change. #}
+<div class="card mb-4">
+  <div class="card-body">
+    <div class="row g-4 align-items-center">
+      <div class="col-12 col-md-auto text-center">
+        <div class="ring mx-auto {% if summary.rate >= 75 %}is-good{% elif summary.rate >= 50 %}is-warning{% else %}is-risk{% endif %}"
+             style="--pct: {{ summary.rate }};"
+             role="img" aria-label="{% trans 'Attendance rate' %}: {{ summary.rate }}%">
+          <svg viewBox="0 0 120 120">
+            <circle class="ring__track" cx="60" cy="60" r="54"></circle>
+            <circle class="ring__value" cx="60" cy="60" r="54"></circle>
+          </svg>
+          <div class="ring__label">
+            <span class="ring__num">{{ summary.rate }}%</span>
+            <span class="ring__cap">{% trans "Rate" %}</span>
+          </div>
+        </div>
+        <div class="text-muted small mt-2">{{ summary.attended }}/{{ summary.total }} {% trans "attended" %}</div>
+      </div>
+      <div class="col">
+        <div class="row g-3">
+          <div class="col-4">
+            <div class="tile h-100">
+              <div class="tile__icon tile__icon--success">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>
+              </div>
+              <div class="tile__value">{{ summary.present }}</div>
+              <div class="tile__label">{% trans "Present" %}</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="tile h-100">
+              <div class="tile__icon tile__icon--warning">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5.5l3.5 2"/></svg>
+              </div>
+              <div class="tile__value">{{ summary.late }}</div>
+              <div class="tile__label">{% trans "Late" %}</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="tile h-100">
+              <div class="tile__icon tile__icon--danger">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
+              </div>
+              <div class="tile__value">{{ summary.absent }}</div>
+              <div class="tile__label">{% trans "Absent" %}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <span>{% trans "Roster" %}</span>
+    {% if can_manage %}
+      <a href="{% url 'manual_attendance' session.id %}" class="small">{% trans "Detailed manual entry" %}</a>
+    {% endif %}
+  </div>
+  <div class="card-body p-0">
+    {% if summary.rows %}
+      <ul class="list-group list-group-flush">
+        {% for row in summary.rows %}
+        <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div class="d-flex align-items-center gap-3 me-auto">
+            <span class="avatar avatar--soft">
+              {{ row.student.get_full_name|default:row.student.username|make_list|first|upper }}
+            </span>
+            <div>
+              <div class="fw-semibold">{{ row.student.get_full_name|default:row.student.username }}</div>
+              <div class="text-muted small">
+                {% with roll=row.student.student_profile.student_id %}
+                {% if roll %}<span class="fw-mono">{{ roll }}</span>{% endif %}
+                {% if row.record %}
+                  {% if roll %}·{% endif %}
+                  {{ row.record.get_method_display }}
+                  {% if row.record.method == 'MANUAL' and row.record.marked_by %}
+                    · {% trans "by" %} {{ row.record.marked_by.get_full_name|default:row.record.marked_by.username }}
+                  {% endif %}
+                  · <span class="fw-mono">{{ row.record.timestamp|time:"H:i" }}</span>
+                {% endif %}
+                {% endwith %}
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center gap-2">
+            {% if row.status == 'PRESENT' %}
+              <span class="badge text-bg-success">{% trans "Present" %}</span>
+            {% elif row.status == 'LATE' %}
+              <span class="badge text-bg-warning">{% trans "Late" %}</span>
+            {% else %}
+              <span class="badge text-bg-light border text-muted">{% trans "Absent" %}</span>
+            {% endif %}
+
+            {% if can_manage %}
+              {# Teacher-driven status (§11/§15/§25). ABSENT is the absence of a
+                 record, so we never destroy a genuine scan here — only flip
+                 present<->late, or mark an absent-eligible student. #}
+              {% if row.status == 'PRESENT' %}
+                <form method="post" action="{{ set_status_url }}" class="m-0">
+                  {% csrf_token %}
+                  <input type="hidden" name="student_id" value="{{ row.student.id }}">
+                  <input type="hidden" name="status" value="LATE">
+                  <button type="submit" class="btn btn-sm btn-outline-warning">{% trans "Mark late" %}</button>
+                </form>
+              {% elif row.status == 'LATE' %}
+                <form method="post" action="{{ set_status_url }}" class="m-0">
+                  {% csrf_token %}
+                  <input type="hidden" name="student_id" value="{{ row.student.id }}">
+                  <input type="hidden" name="status" value="PRESENT">
+                  <button type="submit" class="btn btn-sm btn-outline-success">{% trans "Mark present" %}</button>
+                </form>
+              {% else %}
+                <form method="post" action="{{ set_status_url }}" class="m-0">
+                  {% csrf_token %}
+                  <input type="hidden" name="student_id" value="{{ row.student.id }}">
+                  <input type="hidden" name="status" value="PRESENT">
+                  <button type="submit" class="btn btn-sm btn-outline-success">{% trans "Present" %}</button>
+                </form>
+                <form method="post" action="{{ set_status_url }}" class="m-0">
+                  {% csrf_token %}
+                  <input type="hidden" name="student_id" value="{{ row.student.id }}">
+                  <input type="hidden" name="status" value="LATE">
+                  <button type="submit" class="btn btn-sm btn-outline-warning">{% trans "Late" %}</button>
+                </form>
+              {% endif %}
+            {% endif %}
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty-state">
+        <h5>{% trans "No students enrolled" %}</h5>
+        <p class="mb-0">{% trans "There are no students in the sections for this class." %}</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

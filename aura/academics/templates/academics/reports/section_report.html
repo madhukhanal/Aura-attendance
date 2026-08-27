@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Section report" %} — AURA{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <span class="eyebrow">{% trans "Administrator" %}</span>
+  <h1 class="h3 mb-1">{% trans "Section report" %}</h1>
+  <p class="lead mb-0">{% trans "Attendance by section — view every student, or drill into one." %}</p>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+  <div class="card-body">
+    <form method="GET" class="row g-3 align-items-end">
+      <div class="col-sm-5 col-lg-4">
+        <label for="section" class="form-label small text-muted mb-1">{% trans "Section" %}</label>
+        <select name="section" id="section" class="form-select"
+                onchange="document.getElementById('student').value='all'; this.form.submit();">
+          <option value="">{% trans "— Choose a section —" %}</option>
+          {% for s in sections %}
+            <option value="{{ s.id }}" {% if selected_section and s.id == selected_section.id %}selected{% endif %}>{{ s.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-sm-4 col-lg-4">
+        <label for="student" class="form-label small text-muted mb-1">{% trans "Student" %}</label>
+        <select name="student" id="student" class="form-select" onchange="this.form.submit();"
+                {% if not selected_section %}disabled{% endif %}>
+          <option value="all">{% trans "All students" %}</option>
+          {% for st in section_students %}
+            <option value="{{ st.id }}" {% if selected_student and st.id == selected_student.id %}selected{% endif %}>
+              {{ st.get_full_name|default:st.username }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-6 col-sm-2 col-lg-2">
+        <label for="threshold" class="form-label small text-muted mb-1">{% trans "Threshold" %}</label>
+        <div class="input-group">
+          <input type="number" name="threshold" id="threshold" value="{{ threshold }}" class="form-control" min="1" max="100">
+          <span class="input-group-text">%</span>
+        </div>
+      </div>
+
+      <div class="col-6 col-sm-1 col-lg-2">
+        <button type="submit" class="btn btn-dark w-100">{% trans "Apply" %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if not selected_section %}
+  <div class="card">
+    <div class="card-body">
+      <div class="empty-state">
+        <div class="empty-state__mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg>
+        </div>
+        <h5>{% trans "Choose a section to begin" %}</h5>
+        <p class="mb-0">{% trans "Pick a section above to see its attendance, then optionally drill into a single student." %}</p>
+      </div>
+    </div>
+  </div>
+
+{% elif selected_student %}
+  <!-- Single-student view -->
+  <p class="mb-3">
+    <a href="{% url 'admin_section_report' %}?section={{ selected_section.id }}&threshold={{ threshold }}" class="text-muted text-decoration-none">
+      &larr; {% trans "Back to" %} {{ selected_section.name }}
+    </a>
+  </p>
+
+  <div class="page-head">
+    <span class="eyebrow">{{ selected_section.name }}</span>
+    <h2 class="h4 mb-0">{{ selected_student.get_full_name|default:selected_student.username }}</h2>
+    <p class="text-muted small mb-0">{{ selected_student.email|default:"—" }}</p>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="card stat h-100">
+        <span class="stat__label">{% trans "Overall" %}</span>
+        <span class="stat__value {% if student_summary.percentage < threshold %}stat__value--brand{% endif %}">{{ student_summary.percentage|floatformat:0 }}%</span>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card stat h-100">
+        <span class="stat__label">{% trans "Present" %}</span>
+        <span class="stat__value">{{ student_summary.total_present }}</span>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card stat h-100">
+        <span class="stat__label">{% trans "Absent" %}</span>
+        <span class="stat__value">{{ student_summary.total_absent }}</span>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card stat h-100">
+        <span class="stat__label">{% trans "Standing" %}</span>
+        <span class="mt-2">
+          {% if student_summary.percentage < threshold %}
+            <span class="pill pill--risk">{% trans "At risk" %}</span>
+          {% else %}
+            <span class="pill pill--good">{% trans "Good" %}</span>
+          {% endif %}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">{% trans "By subject" %}</div>
+    <div class="card-body p-0">
+      {% if student_breakdown %}
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 align-middle">
+            <thead>
+              <tr>
+                <th>{% trans "Subject" %}</th>
+                <th class="text-center">{% trans "Present" %}</th>
+                <th class="text-center">{% trans "Eligible" %}</th>
+                <th style="min-width:160px">{% trans "Attendance" %}</th>
+                <th>{% trans "Status" %}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in student_breakdown %}
+              <tr>
+                <td>
+                  <div class="fw-semibold">{{ row.subject.name }}</div>
+                  <div class="text-muted small fw-mono">{{ row.subject.code }}</div>
+                </td>
+                <td class="text-center">{{ row.total_present }}</td>
+                <td class="text-center">{{ row.total_eligible }}</td>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="progress flex-grow-1">
+                      <div class="progress-bar {% if row.status == 'risk' %}bg-danger{% elif row.status == 'warning' %}bg-warning{% else %}bg-success{% endif %}"
+                           role="progressbar" style="width: {{ row.percentage }}%"
+                           aria-valuenow="{{ row.percentage }}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <span class="fw-mono small">{{ row.percentage|floatformat:0 }}%</span>
+                  </div>
+                </td>
+                <td>
+                  {% if row.status == 'risk' %}<span class="pill pill--risk">{% trans "At risk" %}</span>
+                  {% elif row.status == 'warning' %}<span class="pill pill--warn">{% trans "Watch" %}</span>
+                  {% else %}<span class="pill pill--good">{% trans "Good" %}</span>{% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <h5>{% trans "No subject data yet" %}</h5>
+          <p class="mb-0">{% trans "Subjects appear once sessions have been held for this section." %}</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+{% else %}
+  <!-- Whole-section roster -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="card stat h-100">
+        <span class="stat__label">{% trans "Students" %}</span>
+        <span class="stat__value">{{ section_stats.students }}</span>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card stat h-100">
+        <span class="stat__label">{% trans "Average" %}</span>
+        <span class="stat__value">{% if section_stats.avg is not None %}{{ section_stats.avg|floatformat:0 }}%{% else %}—{% endif %}</span>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card stat h-100">
+        <span class="stat__label">{% trans "At risk" %}</span>
+        <span class="stat__value {% if section_stats.at_risk %}stat__value--brand{% endif %}">{{ section_stats.at_risk }}</span>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card stat h-100">
+        <span class="stat__label">{% trans "Below" %}</span>
+        <span class="stat__value">{{ threshold }}%</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h2 class="h6 mb-0">{{ selected_section.name }} — {% trans "All students" %}</h2>
+      <span class="text-muted small">{% trans "Click a name for the per-subject view" %}</span>
+    </div>
+    <div class="card-body p-0">
+      {% if section_rows %}
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 align-middle">
+            <thead>
+              <tr>
+                <th>{% trans "Student" %}</th>
+                <th class="text-center">{% trans "Present" %}</th>
+                <th class="text-center">{% trans "Eligible" %}</th>
+                <th style="min-width:160px">{% trans "Attendance" %}</th>
+                <th>{% trans "Status" %}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in section_rows %}
+              <tr>
+                <td>
+                  <a class="fw-semibold text-decoration-none"
+                     href="{% url 'admin_section_report' %}?section={{ selected_section.id }}&student={{ row.student.id }}&threshold={{ threshold }}">
+                    {{ row.student.get_full_name|default:row.student.username }}
+                  </a>
+                  <div class="text-muted small">{{ row.student.email|default:"—" }}</div>
+                </td>
+                <td class="text-center">{{ row.total_present }}</td>
+                <td class="text-center">{{ row.total_eligible }}</td>
+                <td>
+                  {% if row.status == 'none' %}
+                    <span class="text-muted small">{% trans "No sessions yet" %}</span>
+                  {% else %}
+                    <div class="d-flex align-items-center gap-2">
+                      <div class="progress flex-grow-1">
+                        <div class="progress-bar {% if row.status == 'risk' %}bg-danger{% elif row.status == 'warning' %}bg-warning{% else %}bg-success{% endif %}"
+                             role="progressbar" style="width: {{ row.percentage }}%"
+                             aria-valuenow="{{ row.percentage }}" aria-valuemin="0" aria-valuemax="100"></div>
+                      </div>
+                      <span class="fw-mono small">{{ row.percentage|floatformat:0 }}%</span>
+                    </div>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if row.status == 'risk' %}<span class="pill pill--risk">{% trans "At risk" %}</span>
+                  {% elif row.status == 'warning' %}<span class="pill pill--warn">{% trans "Watch" %}</span>
+                  {% elif row.status == 'none' %}<span class="pill">{% trans "—" %}</span>
+                  {% else %}<span class="pill pill--good">{% trans "Good" %}</span>{% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <div class="empty-state__mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M17 11l2 2 4-4"/></svg>
+          </div>
+          <h5>{% trans "No active students in this section" %}</h5>
+          <p class="mb-0">{% trans "Assign students to this section to see their attendance here." %}</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

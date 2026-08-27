@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Techspire — App-wide Redesign Preview</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" />
+
+  <!-- The REAL application stylesheets, exactly as Django serves them. -->
+  <link rel="stylesheet" href="aura/static/css/branding.css" />
+  <link rel="stylesheet" href="aura/static/css/student_portal.css" />
+
+  <style>
+    /* Preview-only scaffolding (namespaced .pv-*, never touches the design system). */
+    body { background: #F0ECE6; }
+    .pv-wrap { max-width: 1120px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+    .pv-title { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; color: var(--ink); margin: 0 0 .2rem; }
+    .pv-sub { color: var(--muted); font-size: .95rem; margin: 0 0 1.5rem; }
+    .pv-screen { margin-bottom: 2.75rem; }
+    .pv-label {
+      font-family: var(--font-mono); font-size: .7rem; letter-spacing: .14em; text-transform: uppercase;
+      color: var(--muted); margin: 0 0 .65rem; display: flex; align-items: center; gap: .55rem;
+    }
+    .pv-label::before { content: ""; width: 1.5rem; height: 3px; background-image: var(--brand-gradient); border-radius: 3px; }
+    .pv-frame { border: 1px solid var(--line-strong); border-radius: var(--radius-lg); overflow: hidden; background: var(--bg); box-shadow: var(--shadow); }
+    .pv-frame .navbar { border-radius: 0; }
+    .pv-pad { padding: 1.6rem; }
+    .pv-note { background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--brand); border-radius: var(--radius); padding: 1rem 1.15rem; margin-bottom: 2rem; font-size: .9rem; color: var(--ink-soft); }
+    .pv-note code { color: var(--brand-dark); font-family: var(--font-mono); font-size: .82em; }
+    .pv-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 800px) { .pv-grid2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<div class="pv-wrap">
+
+  <p class="pv-title">Techspire College — app-wide redesign preview</p>
+  <p class="pv-sub">The teacher, admin and auth screens now speak the same warm crimson-gradient language as the student portal. Every panel below is rendered with the real <code>branding.css</code> + <code>student_portal.css</code>.</p>
+
+  <div class="pv-note">
+    This is a static preview only — no Django, no server. It links the actual stylesheets so what you see is what the app will serve. QR image and counts are placeholders; the QR scanning / validation flow is untouched.
+  </div>
+
+  <!-- ===================================================================
+       1 · TEACHER NAVBAR + DASHBOARD
+       =================================================================== -->
+  <div class="pv-screen">
+    <p class="pv-label">Teacher · dashboard</p>
+    <div class="pv-frame">
+      <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid px-4">
+          <a class="navbar-brand" href="#">
+            <span class="brand-mark">
+              <svg class="brand-crest" viewBox="0 0 40 44" role="img" aria-label="Techspire College" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="c1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B8203A"/><stop offset="1" stop-color="#8E1830"/></linearGradient></defs>
+                <path d="M20 2 L36.5 6.5 V20.5 C36.5 31 28.8 38.4 20 42 C11.2 38.4 3.5 31 3.5 20.5 V6.5 Z" fill="url(#c1)"/>
+                <path d="M20 6 L32.8 9.4 V20.4 C32.8 29 26.5 34.9 20 37.6 C13.5 34.9 7.2 29 7.2 20.4 V9.4 Z" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1"/>
+                <path d="M12.8 16 H27.2 M20 16 V30.5" fill="none" stroke="#ffffff" stroke-width="3.1" stroke-linecap="round"/>
+              </svg>
+              <span class="brand-wordmark">
+                <span class="brand-mark__logo">Techspire</span>
+                <span class="brand-mark__sub">College · Attendance</span>
+              </span>
+            </span>
+          </a>
+          <div class="d-none d-lg-flex align-items-center gap-1 ms-4 me-auto">
+            <a class="nav-link active" href="#">Dashboard</a>
+            <a class="nav-link" href="#">Attendance</a>
+            <a class="nav-link" href="#">Manual</a>
+            <a class="nav-link" href="#">My Reports</a>
+            <a class="nav-link" href="#">Profile</a>
+          </div>
+          <button class="nav-chip dropdown-toggle" type="button">
+            <span class="avatar avatar--sm">S</span>
+            <span class="d-none d-md-inline">Prof. Sharma</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="pv-pad">
+        <div class="page-head">
+          <span class="eyebrow">Wednesday · 26 Aug</span>
+          <h1 class="h3">Good morning, Prof. Sharma</h1>
+          <p class="lead mb-0">You have 4 classes scheduled today. One session is live now.</p>
+        </div>
+
+        <div class="chips mb-4">
+          <a class="chip chip--active" href="#">All subjects</a>
+          <a class="chip" href="#">CS101 · Intro to CS</a>
+          <a class="chip" href="#">CS210 · Data Structures</a>
+          <a class="chip" href="#">MA140 · Discrete Math</a>
+          <a class="chip" href="#">CS330 · Databases</a>
+        </div>
+
+        <div class="tile-grid tile-grid--4 mb-4">
+          <div class="tile">
+            <div class="tile__icon tile__icon--info">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg>
+            </div>
+            <div class="tile__value">4</div>
+            <div class="tile__label">Sessions today</div>
+          </div>
+          <div class="tile">
+            <div class="tile__icon tile__icon--success">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>
+            </div>
+            <div class="tile__value">86<span style="font-size:1.1rem;">%</span></div>
+            <div class="tile__label">Avg present rate</div>
+          </div>
+          <div class="tile">
+            <div class="tile__icon tile__icon--warning">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5.5l3.5 2"/></svg>
+            </div>
+            <div class="tile__value">7</div>
+            <div class="tile__label">Late this week</div>
+          </div>
+          <div class="tile">
+            <div class="tile__icon tile__icon--danger">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5L21.5 20H2.5L12 3.5z"/><path d="M12 10v4M12 17h.01"/></svg>
+            </div>
+            <div class="tile__value">3</div>
+            <div class="tile__label">At-risk students</div>
+          </div>
+        </div>
+
+        <div class="pv-grid2">
+          <div class="card">
+            <div class="card-header">CS101 · Intro to Computer Science</div>
+            <div class="card-body">
+              <span class="pill pill--good">● Live now</span>
+              <p class="text-muted small mt-2 mb-3">Section A · started 09:02 · Room 204</p>
+              <button class="btn btn-primary w-100 mb-2">Open live session</button>
+              <button class="btn btn-outline-secondary w-100">View report</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">Next up · CS210 · Data Structures</div>
+            <div class="card-body">
+              <p class="text-muted small mb-3">Section B · 11:00–11:50 · Lab 2</p>
+              <button class="btn btn-primary w-100 mb-2">Start attendance</button>
+              <div class="d-flex gap-2">
+                <span class="badge-soft badge-soft--mint">Lecture</span>
+                <span class="badge-soft badge-soft--lavender">42 enrolled</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       2 · LIVE SESSION — QR "instrument" (signature, preserved)
+       =================================================================== -->
+  <div class="pv-screen">
+    <p class="pv-label">Teacher · live session</p>
+    <div class="pv-frame">
+      <div class="pv-pad">
+        <div class="page-head">
+          <span class="eyebrow">Live attendance</span>
+          <h1 class="h3 mb-0">CS101 · Intro to Computer Science</h1>
+        </div>
+        <div class="qr-stage">
+          <div class="qr-panel">
+            <span class="pill pill--good">● Live</span>
+            <div class="qr-frame">
+              <span class="qr-frame__bl"></span><span class="qr-frame__br"></span>
+              <svg viewBox="0 0 116 116" width="100%" role="img" aria-label="QR placeholder">
+                <rect width="116" height="116" fill="#fff"/>
+                <g fill="#1F1F1F">
+                  <rect x="8" y="8" width="28" height="28"/><rect x="13" y="13" width="18" height="18" fill="#fff"/><rect x="17" y="17" width="10" height="10"/>
+                  <rect x="80" y="8" width="28" height="28"/><rect x="85" y="13" width="18" height="18" fill="#fff"/><rect x="89" y="17" width="10" height="10"/>
+                  <rect x="8" y="80" width="28" height="28"/><rect x="13" y="85" width="18" height="18" fill="#fff"/><rect x="17" y="89" width="10" height="10"/>
+                  <rect x="44" y="12" width="6" height="6"/><rect x="56" y="12" width="6" height="6"/><rect x="68" y="20" width="6" height="6"/>
+                  <rect x="44" y="24" width="6" height="6"/><rect x="62" y="30" width="6" height="6"/><rect x="50" y="42" width="6" height="6"/>
+                  <rect x="12" y="44" width="6" height="6"/><rect x="24" y="50" width="6" height="6"/><rect x="12" y="62" width="6" height="6"/>
+                  <rect x="44" y="44" width="6" height="6"/><rect x="56" y="50" width="6" height="6"/><rect x="68" y="44" width="6" height="6"/>
+                  <rect x="80" y="50" width="6" height="6"/><rect x="92" y="44" width="6" height="6"/><rect x="98" y="56" width="6" height="6"/>
+                  <rect x="44" y="62" width="6" height="6"/><rect x="56" y="68" width="6" height="6"/><rect x="68" y="62" width="6" height="6"/>
+                  <rect x="80" y="68" width="6" height="6"/><rect x="92" y="74" width="6" height="6"/>
+                  <rect x="44" y="80" width="6" height="6"/><rect x="50" y="92" width="6" height="6"/><rect x="62" y="86" width="6" height="6"/>
+                  <rect x="74" y="92" width="6" height="6"/><rect x="86" y="86" width="6" height="6"/><rect x="98" y="92" width="6" height="6"/>
+                </g>
+              </svg>
+            </div>
+            <div class="qr-code-text">AURA-S91X · rotates every 20s</div>
+            <span class="countdown">
+              <svg class="countdown-ring" viewBox="0 0 46 46">
+                <circle class="countdown-ring__track" cx="23" cy="23" r="20" fill="none" stroke-width="4"></circle>
+                <circle class="countdown-ring__value" cx="23" cy="23" r="20" fill="none" stroke-width="4" stroke-dasharray="125.66" stroke-dashoffset="40"></circle>
+              </svg>
+              <span class="countdown__label"><span class="countdown__num">18s</span><br>until refresh</span>
+            </span>
+          </div>
+
+          <div class="card">
+            <div class="card-body">
+              <div class="roster-head mb-2">
+                <div>
+                  <span class="present-count">23</span><span class="present-count__total"> / 42 present</span>
+                </div>
+                <button class="btn btn-danger btn-sm">End session</button>
+              </div>
+              <div class="progress mb-3"><div class="progress-bar bg-success" style="width:55%"></div></div>
+              <div class="roster">
+                <div class="roster__row"><span class="roster__dot"></span><span class="roster__name">Aarav Thapa</span><span class="roster__time">09:03</span></div>
+                <div class="roster__row"><span class="roster__dot"></span><span class="roster__name">Bina Rai</span><span class="roster__time">09:03</span></div>
+                <div class="roster__row"><span class="roster__dot"></span><span class="roster__name">Chirag Gurung</span><span class="roster__time">09:04</span></div>
+                <div class="roster__row"><span class="roster__dot"></span><span class="roster__name">Deepa Shrestha</span><span class="roster__time">09:05</span></div>
+                <div class="roster__row"><span class="roster__dot" style="background:var(--warning)"></span><span class="roster__name">Esha Karki</span><span class="roster__time">09:11 · late</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       3 · SESSION REPORT
+       =================================================================== -->
+  <div class="pv-screen">
+    <p class="pv-label">Teacher · session report</p>
+    <div class="pv-frame">
+      <div class="pv-pad">
+        <div class="page-head">
+          <span class="eyebrow">Attendance report</span>
+          <h1 class="h3 mb-1">Intro to Computer Science <span class="text-muted fw-mono fs-6">CS101</span></h1>
+          <span class="pill">✓ Completed</span>
+        </div>
+
+        <div class="card mb-4">
+          <div class="card-body">
+            <div class="row g-4 align-items-center">
+              <div class="col-12 col-md-auto text-center">
+                <div class="ring mx-auto is-good" style="--pct:88;" role="img" aria-label="Attendance rate 88%">
+                  <svg viewBox="0 0 120 120"><circle class="ring__track" cx="60" cy="60" r="54"></circle><circle class="ring__value" cx="60" cy="60" r="54"></circle></svg>
+                  <div class="ring__label"><span class="ring__num">88%</span><span class="ring__cap">Rate</span></div>
+                </div>
+                <div class="text-muted small mt-2">37/42 attended</div>
+              </div>
+              <div class="col">
+                <div class="row g-3">
+                  <div class="col-4">
+                    <div class="tile h-100">
+                      <div class="tile__icon tile__icon--success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg></div>
+                      <div class="tile__value">31</div><div class="tile__label">Present</div>
+                    </div>
+                  </div>
+                  <div class="col-4">
+                    <div class="tile h-100">
+                      <div class="tile__icon tile__icon--warning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5.5l3.5 2"/></svg></div>
+                      <div class="tile__value">6</div><div class="tile__label">Late</div>
+                    </div>
+                  </div>
+                  <div class="col-4">
+                    <div class="tile h-100">
+                      <div class="tile__icon tile__icon--danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M15 9l-6 6M9 9l6 6"/></svg></div>
+                      <div class="tile__value">5</div><div class="tile__label">Absent</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <span>Roster</span><a href="#" class="small">Detailed manual entry</a>
+          </div>
+          <ul class="list-group list-group-flush">
+            <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-3">
+              <div class="d-flex align-items-center gap-3 me-auto">
+                <span class="avatar">A</span>
+                <div><div class="fw-semibold">Aarav Thapa</div><div class="text-muted small"><span class="fw-mono">CS-2201</span> · QR · <span class="fw-mono">09:03</span></div></div>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <span class="badge text-bg-success">Present</span>
+                <button class="btn btn-sm btn-outline-warning">Mark late</button>
+              </div>
+            </li>
+            <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-3">
+              <div class="d-flex align-items-center gap-3 me-auto">
+                <span class="avatar">E</span>
+                <div><div class="fw-semibold">Esha Karki</div><div class="text-muted small"><span class="fw-mono">CS-2214</span> · QR · <span class="fw-mono">09:11</span></div></div>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <span class="badge text-bg-warning">Late</span>
+                <button class="btn btn-sm btn-outline-success">Mark present</button>
+              </div>
+            </li>
+            <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-3">
+              <div class="d-flex align-items-center gap-3 me-auto">
+                <span class="avatar">F</span>
+                <div><div class="fw-semibold">Farhan Ali</div><div class="text-muted small"><span class="fw-mono">CS-2219</span></div></div>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <span class="badge text-bg-light border text-muted">Absent</span>
+                <button class="btn btn-sm btn-outline-success">Present</button>
+                <button class="btn btn-sm btn-outline-warning">Late</button>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       4 · AUTH + COMPONENTS
+       =================================================================== -->
+  <div class="pv-screen">
+    <p class="pv-label">Sign in · shared components</p>
+    <div class="pv-grid2">
+      <div class="pv-frame">
+        <div class="pv-pad" style="background:var(--bg)">
+          <div class="card auth-card" style="max-width:420px;margin:0 auto;">
+            <div class="card-body">
+              <div class="auth-brand">
+                <svg class="brand-crest" viewBox="0 0 40 44" role="img" aria-label="Techspire College" xmlns="http://www.w3.org/2000/svg">
+                  <defs><linearGradient id="c2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B8203A"/><stop offset="1" stop-color="#8E1830"/></linearGradient></defs>
+                  <path d="M20 2 L36.5 6.5 V20.5 C36.5 31 28.8 38.4 20 42 C11.2 38.4 3.5 31 3.5 20.5 V6.5 Z" fill="url(#c2)"/>
+                  <path d="M20 6 L32.8 9.4 V20.4 C32.8 29 26.5 34.9 20 37.6 C13.5 34.9 7.2 29 7.2 20.4 V9.4 Z" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1"/>
+                  <path d="M12.8 16 H27.2 M20 16 V30.5" fill="none" stroke="#ffffff" stroke-width="3.1" stroke-linecap="round"/>
+                </svg>
+                <span class="brand-mark__logo">Techspire</span>
+                <div class="eyebrow mt-2">Techspire College</div>
+              </div>
+              <h1 class="h4 text-center mt-3 mb-1">Sign in</h1>
+              <p class="text-muted text-center small mb-4">Use your college account to continue.</p>
+              <button class="btn btn-light w-100 mb-3">Continue with Google</button>
+              <div class="auth-divider mb-3"><hr><span>or</span><hr></div>
+              <label class="form-label">Username or email</label>
+              <input class="form-control mb-3" placeholder="you@techspire.edu" />
+              <label class="form-label">Password</label>
+              <input type="password" class="form-control mb-3" value="secret" />
+              <button class="btn btn-primary w-100">Log in</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv-frame">
+        <div class="pv-pad">
+          <p class="eyebrow">Buttons</p>
+          <div class="d-flex flex-wrap gap-2 mb-4">
+            <button class="btn btn-primary">Primary</button>
+            <button class="btn btn-outline-primary">Outline</button>
+            <button class="btn btn-outline-secondary">Secondary</button>
+            <button class="btn btn-danger">Danger</button>
+            <button class="btn btn-primary is-loading"><span class="btn-spinner"></span>Loading</button>
+          </div>
+
+          <p class="eyebrow">Status pills &amp; category badges</p>
+          <div class="d-flex flex-wrap gap-2 mb-4">
+            <span class="pill pill--good">● Present</span>
+            <span class="pill pill--warn">● Late</span>
+            <span class="pill pill--risk">● At risk</span>
+            <span class="badge-soft badge-soft--mint">Lecture</span>
+            <span class="badge-soft badge-soft--blush">Lab</span>
+            <span class="badge-soft badge-soft--lavender">Tutorial</span>
+            <span class="badge-soft badge-soft--sky">Seminar</span>
+          </div>
+
+          <p class="eyebrow">Progress ring</p>
+          <div class="d-flex gap-4 align-items-center mb-4">
+            <div class="ring is-good" style="--pct:86;">
+              <svg viewBox="0 0 120 120"><circle class="ring__track" cx="60" cy="60" r="54"></circle><circle class="ring__value" cx="60" cy="60" r="54"></circle></svg>
+              <div class="ring__label"><span class="ring__num">86%</span><span class="ring__cap">Present</span></div>
+            </div>
+            <div class="ring ring--sm is-warning" style="--pct:64;">
+              <svg viewBox="0 0 120 120"><circle class="ring__track" cx="60" cy="60" r="54"></circle><circle class="ring__value" cx="60" cy="60" r="54"></circle></svg>
+              <div class="ring__label"><span class="ring__num">64%</span></div>
+            </div>
+            <div class="ring ring--sm is-risk" style="--pct:41;">
+              <svg viewBox="0 0 120 120"><circle class="ring__track" cx="60" cy="60" r="54"></circle><circle class="ring__value" cx="60" cy="60" r="54"></circle></svg>
+              <div class="ring__label"><span class="ring__num">41%</span></div>
+            </div>
+          </div>
+
+          <p class="eyebrow">Skeleton loaders</p>
+          <div class="skeleton skeleton--line mb-2" style="width:70%"></div>
+          <div class="skeleton skeleton--text mb-2" style="width:90%"></div>
+          <div class="skeleton skeleton--text" style="width:50%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       5 · STUDENT PORTAL PARITY (already shipped; shown for comparison)
+       =================================================================== -->
+  <div class="pv-screen">
+    <p class="pv-label">Student portal · already live (same language)</p>
+    <div class="pv-frame">
+      <div class="pv-pad">
+        <div class="hero mb-4">
+          <span class="sp-eyebrow">Wednesday · 26 Aug</span>
+          <div class="hero__greeting">Namaste, Aarav</div>
+          <div class="hero__meta">
+            <span class="hero__chip">BSc CS · Section A</span>
+            <span class="hero__chip">Semester 3</span>
+          </div>
+        </div>
+        <div class="ring-wrap mb-4" style="background:var(--brand-gradient);border-radius:var(--radius-lg);padding:1.5rem;">
+          <div class="ring">
+            <svg viewBox="0 0 120 120"><circle class="ring__track" cx="60" cy="60" r="54"></circle><circle class="ring__value" cx="60" cy="60" r="54"></circle></svg>
+            <div class="ring__label"><span class="ring__num">86%</span><span class="ring__cap">Overall</span></div>
+          </div>
+          <div style="color:#fff">
+            <div style="font-family:var(--font-display);font-weight:700;font-size:1.3rem;">Good standing</div>
+            <div style="opacity:.85">You've attended 37 of 43 classes this term.</div>
+          </div>
+        </div>
+        <div class="subject-grid">
+          <div class="subject-card">
+            <div class="subject-card__top"><span class="subject-card__code">CS101</span><span class="subject-card__pct is-good">92%</span></div>
+            <div class="subject-card__name">Intro to Computer Science</div>
+            <div class="meter"><div class="meter__fill is-good" style="width:92%"></div></div>
+          </div>
+          <div class="subject-card">
+            <div class="subject-card__top"><span class="subject-card__code">MA140</span><span class="subject-card__pct is-warning">71%</span></div>
+            <div class="subject-card__name">Discrete Mathematics</div>
+            <div class="meter"><div class="meter__fill is-warning" style="width:71%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

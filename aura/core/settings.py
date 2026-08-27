@@ -1,10 +1,20 @@
+import os
 from pathlib import Path
+from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = 'django-insecure--#g*^t1*%x3&9=0sp0b3%(5lr8^^vmf4$jj_*&pezsbqscn07_'
-DEBUG = True
-ALLOWED_HOSTS = []
+# Load environment variables from .env file
+load_dotenv(os.path.join(BASE_DIR.parent, '.env'))
+
+SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure--#g*^t1*%x3&9=0sp0b3%(5lr8^^vmf4$jj_*&pezsbqscn07_')
+DEBUG = os.environ.get('DEBUG', 'True') == 'True'
+
+allowed_hosts_env = os.environ.get('ALLOWED_HOSTS', '')
+
+ALLOWED_HOSTS = ['10.188.42.44', 'localhost', '127.0.0.1']  
+# ALLOWED_HOSTS = allowed_hosts_env.split(',') if allowed_hosts_env else []
+
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -34,6 +44,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'allauth.account.middleware.AccountMiddleware',
+    'django.middleware.locale.LocaleMiddleware',
 ]
 
 ROOT_URLCONF = 'core.urls'
@@ -48,6 +59,9 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                # Exposes ``google_login_configured`` so the login page can render
+                # whether or not a Google SocialApp exists (never crashes /login/).
+                'users.context_processors.google_login_configured',
             ],
         },
     },
@@ -69,11 +83,34 @@ AUTH_PASSWORD_VALIDATORS = [
     { 'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator', },
 ]
 
-LANGUAGE_CODE = 'pt-br'
-TIME_ZONE = 'America/Sao_Paulo'
+LANGUAGE_CODE = 'en-us'
+# AURA is operated at Techspire College in Nepal. Store everything in UTC
+# (USE_TZ=True) but render/interpret local dates and times in Nepal time
+# (UTC+05:45). All date-based attendance logic must go through Django's
+# timezone-aware helpers (timezone.localtime / timezone.localdate) so it
+# resolves against this zone rather than the server's.
+TIME_ZONE = 'Asia/Kathmandu'
 USE_I18N = True
 USE_TZ = True
+
+# Static files (CSS, JavaScript, images)
+# branding.css lives in the project-level `aura/static/` directory. Because
+# that directory is not inside an installed app, it must be declared in
+# STATICFILES_DIRS so the dev server (and collectstatic) can find and serve it.
 STATIC_URL = 'static/'
+STATICFILES_DIRS = [BASE_DIR / 'static']
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+# Media (user uploads). Currently used by data-import files and the optional
+# attachment on a student LeaveRequest. Served by the dev server only (see
+# core/urls.py); behind a real web server, point it at a proper media location.
+MEDIA_URL = 'media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
+import os
+LOCALE_PATHS = [
+    os.path.join(BASE_DIR, 'locale'),
+]
 
 AUTH_USER_MODEL = 'users.User'
 
@@ -94,3 +131,17 @@ ACCOUNT_ADAPTER = 'users.adapters.DomainRestrictionAdapter'
 SOCIALACCOUNT_ADAPTER = 'users.adapters.DomainRestrictionSocialAdapter'
 
 SITE_ID = 1
+
+# Security Hardening
+SECURE_COOKIES = os.environ.get('SECURE_COOKIES', 'False') == 'True'
+if SECURE_COOKIES:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_SSL_REDIRECT = True
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+
+SECURE_BROWSER_XSS_FILTER = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = 'DENY'

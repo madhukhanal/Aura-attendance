@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Page Not Found (404)" %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 text-center">
+        <h1 class="display-1 text-warning">404</h1>
+        <h2 class="mb-4">{% trans "Page Not Found" %}</h2>
+        <p class="lead">{% trans "The page you are looking for does not exist or has been moved." %}</p>
+        <a href="{% url 'dashboard' %}" class="btn btn-primary mt-3">{% trans "Return to Dashboard" %}</a>
+    </div>
+</div>
+{% endblock %}

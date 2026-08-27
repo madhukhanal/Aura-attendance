@@ -118,15 +118,9 @@ def _process_routine_row(row, mapping):
         raise ValidationError(f"Teacher not found: {teacher_email}")
 
     subject, _ = Subject.objects.get_or_create(code=subject_code, defaults={'name': subject_code})
-    
-    tg, _ = TeachingGroup.objects.get_or_create(name=teaching_group_name)
 
-    # Resolve sections
-    section_names = [s.strip() for s in sections_str.split(',') if s.strip()]
-    for s_name in section_names:
-        sec, _ = Section.objects.get_or_create(name=s_name)
-        TeachingGroupSection.objects.get_or_create(teaching_group=tg, section=sec)
-
+    # Validate weekday and times BEFORE any writes so a bad row never leaves
+    # a half-built teaching group behind.
     try:
         weekday = int(weekday_str)
         if weekday not in dict(Schedule.Weekday.choices):
@@ -140,9 +134,38 @@ def _process_routine_row(row, mapping):
     except ValueError:
         raise ValidationError("Invalid time format. Use HH:MM")
 
-    # Prevent duplicate identical routines
-    if Routine.objects.filter(teacher=teacher, weekday=weekday, start_time=start_time, end_time=end_time).exists():
-         raise ValidationError("Routine timeslot already occupied for this teacher.")
+    section_names = [s.strip() for s in sections_str.split(',') if s.strip()]
+
+    def _attach_sections(group):
+        for s_name in section_names:
+            sec, _created = Section.objects.get_or_create(name=s_name)
+            TeachingGroupSection.objects.get_or_create(teaching_group=group, section=sec)
+
+    # Smart-merge: a row describing the SAME class (same teacher, subject,
+    # weekday and time window) that differs only by section extends the
+    # existing routine's teaching group instead of creating a duplicate. This
+    # lets a combined lecture be listed one-section-per-row and still resolve to
+    # a single routine whose group spans every listed section.
+    existing = Routine.objects.filter(
+        teacher=teacher, subject=subject, weekday=weekday,
+        start_time=start_time, end_time=end_time,
+    ).select_related('teaching_group').first()
+    if existing:
+        _attach_sections(existing.teaching_group)
+        return existing
+
+    # Genuine double-booking: the same teacher is already scheduled at this
+    # exact timeslot for a DIFFERENT class. That is a real conflict, not a merge.
+    conflict = Routine.objects.filter(
+        teacher=teacher, weekday=weekday,
+        start_time=start_time, end_time=end_time,
+    ).exists()
+    if conflict:
+        raise ValidationError("Routine timeslot already occupied for this teacher.")
+
+    # New routine: create/find its teaching group by name and attach sections.
+    tg, _ = TeachingGroup.objects.get_or_create(name=teaching_group_name)
+    _attach_sections(tg)
 
     routine = Routine(
         teacher=teacher,

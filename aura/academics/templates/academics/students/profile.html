@@ -1,0 +1,81 @@
+{% extends 'base_student.html' %}
+{% load i18n %}
+{% block title %}{% trans "Profile" %} — {% trans "Techspire College" %}{% endblock %}
+
+{% block content %}
+<div class="mb-4 sp-fade">
+  <div class="sp-eyebrow">{% trans "Profile" %}</div>
+  <h1 class="sp-section-title" style="font-size:1.6rem;">{% trans "Your profile" %}</h1>
+</div>
+
+<div class="row g-4">
+  {# ---- Official identity (READ-ONLY, §2) ---- #}
+  <div class="col-lg-7">
+    <div class="sp-card sp-fade">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div class="id-avatar">{{ full_name|slice:":1"|upper }}</div>
+        <div>
+          <h2 class="sp-section-title mb-0">{{ full_name }}</h2>
+          <span class="text-muted small">{% trans "Student" %}</span>
+        </div>
+      </div>
+
+      <div class="readonly-note mb-3">
+        &#128274; {% trans "This is your official college record. To correct any of these details, contact the college administration." %}
+      </div>
+
+      <div class="id-field">
+        <span class="id-field__label">{% trans "Full name" %}</span>
+        <span class="id-field__value">{{ full_name }}</span>
+      </div>
+      <div class="id-field">
+        <span class="id-field__label">{% trans "College email" %}</span>
+        <span class="id-field__value">{{ email|default:"—" }}</span>
+      </div>
+      <div class="id-field">
+        <span class="id-field__label">{% trans "Student ID" %}</span>
+        <span class="id-field__value fw-mono">{{ student_id }}</span>
+      </div>
+      <div class="id-field">
+        <span class="id-field__label">{% trans "Semester" %}</span>
+        <span class="id-field__value">{{ semester|default:"—" }}</span>
+      </div>
+      <div class="id-field">
+        <span class="id-field__label">{% trans "Section" %}</span>
+        <span class="id-field__value">{% if section %}{{ section.name }}{% else %}—{% endif %}</span>
+      </div>
+    </div>
+  </div>
+
+  {# ---- Assigned subjects + device (read-only) ---- #}
+  <div class="col-lg-5">
+    <div class="sp-card mb-4 sp-fade">
+      <div class="sp-eyebrow mb-2">{% trans "Assigned subjects" %}</div>
+      {% if subjects %}
+        <div class="d-flex flex-wrap gap-2">
+          {% for subj in subjects %}
+            <span class="subject-card__code" title="{{ subj.name }}">{{ subj.code }}</span>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted mb-0">{% trans "No subjects assigned yet." %}</p>
+      {% endif %}
+    </div>
+
+    <div class="sp-card sp-fade">
+      <div class="sp-eyebrow mb-2">{% trans "Attendance device" %}</div>
+      {% if device %}
+        <div class="id-field" style="border-bottom:0;padding-top:0;">
+          <span class="id-field__label">{% trans "Registered device" %}</span>
+          <span class="id-field__value">
+            <span class="pill pill--good">{% trans "Active" %}</span>
+          </span>
+          <span class="text-muted small mt-1">{% trans "Bound on" %} {{ device.registered_at|date:"j M Y, g:i A" }}</span>
+        </div>
+      {% else %}
+        <p class="text-muted mb-0">{% trans "No device registered yet. Your device is bound automatically the first time you check in." %}</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

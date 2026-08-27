@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "AURA — Attendance for Techspire College" %}{% endblock %}
+
+{% block content %}
+<section class="row align-items-center g-5 py-4 py-lg-5">
+  <div class="col-lg-6">
+    <span class="eyebrow">{% trans "Techspire College" %}</span>
+    <h1 class="display-5 fw-bold mb-3" style="letter-spacing:-0.02em;">
+      {% trans "Attendance that can't be faked." %}
+    </h1>
+    <p class="lead text-muted mb-4" style="max-width: 34rem;">
+      {% trans "AURA verifies every check-in with a rotating signed QR code, location, and a bound device — so a scan means a student was really there." %}
+    </p>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% url 'login' %}" class="btn btn-primary btn-lg">{% trans "Log in" %}</a>
+      <a href="{% url 'signup' %}" class="btn btn-outline-secondary btn-lg">{% trans "Create account" %}</a>
+    </div>
+    <div class="d-flex flex-wrap gap-4 mt-4 text-muted small">
+      <span class="d-inline-flex align-items-center gap-2"><span class="roster__dot"></span>{% trans "Signed, expiring QR" %}</span>
+      <span class="d-inline-flex align-items-center gap-2"><span class="roster__dot"></span>{% trans "GPS verified" %}</span>
+      <span class="d-inline-flex align-items-center gap-2"><span class="roster__dot"></span>{% trans "One bound device" %}</span>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="qr-panel mx-auto" style="max-width: 380px;">
+      <span class="eyebrow">{% trans "Live session" %}</span>
+      <div class="qr-frame" aria-hidden="true">
+        <span class="qr-frame__bl"></span><span class="qr-frame__br"></span>
+        <!-- Abstract scan graphic (not a logo): stylised QR finder patterns -->
+        <svg viewBox="0 0 100 100" width="100%" role="img" aria-label="{% trans 'Attendance QR illustration' %}">
+          <rect width="100" height="100" fill="#fff"/>
+          <g fill="#111111">
+            <path d="M8 8h24v24H8z"/><rect x="14" y="14" width="12" height="12" fill="#fff"/><rect x="17" y="17" width="6" height="6" fill="#E31E24"/>
+            <path d="M68 8h24v24H68z"/><rect x="74" y="14" width="12" height="12" fill="#fff"/><rect x="77" y="17" width="6" height="6" fill="#111"/>
+            <path d="M8 68h24v24H8z"/><rect x="14" y="74" width="12" height="12" fill="#fff"/><rect x="17" y="77" width="6" height="6" fill="#111"/>
+          </g>
+          <g fill="#111111">
+            <rect x="40" y="10" width="6" height="6"/><rect x="52" y="10" width="6" height="6"/><rect x="46" y="22" width="6" height="6"/>
+            <rect x="40" y="40" width="6" height="6"/><rect x="52" y="46" width="6" height="6"/><rect x="64" y="40" width="6" height="6"/>
+            <rect x="76" y="52" width="6" height="6"/><rect x="40" y="64" width="6" height="6"/><rect x="58" y="70" width="6" height="6"/>
+            <rect x="70" y="70" width="6" height="6"/><rect x="82" y="64" width="6" height="6"/><rect x="82" y="82" width="6" height="6"/>
+            <rect x="64" y="82" width="6" height="6"/>
+          </g>
+        </svg>
+      </div>
+      <div class="countdown justify-content-center">
+        <span class="countdown__num">15</span>
+        <span class="countdown__label">{% trans "seconds until refresh" %}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-gap">
+  <h2 class="h5 mb-4 text-center">{% trans "How a class is marked" %}</h2>
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="card h-100"><div class="card-body">
+        <div class="eyebrow">01</div>
+        <h3 class="h6">{% trans "The professor starts a session" %}</h3>
+        <p class="text-muted small mb-0">{% trans "A QR appears on the classroom screen and rotates automatically." %}</p>
+      </div></div>
+    </div>
+    <div class="col-md-4">
+      <div class="card h-100"><div class="card-body">
+        <div class="eyebrow">02</div>
+        <h3 class="h6">{% trans "Students scan to check in" %}</h3>
+        <p class="text-muted small mb-0">{% trans "The app captures the code, location and device in one tap." %}</p>
+      </div></div>
+    </div>
+    <div class="col-md-4">
+      <div class="card h-100"><div class="card-body">
+        <div class="eyebrow">03</div>
+        <h3 class="h6">{% trans "Attendance is verified" %}</h3>
+        <p class="text-muted small mb-0">{% trans "AURA validates the signature and records a trusted result." %}</p>
+      </div></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

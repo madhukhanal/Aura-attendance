@@ -85,6 +85,62 @@ class AttendanceEngineTests(TestCase):
         with self.assertRaises(ValidationError):
             start_attendance_session(self.teacher, -23.5505, -46.6333)
 
+    def test_ended_session_is_terminal_and_never_reopens(self):
+        # §3/§4: once a class's session has ended for the day it is TERMINAL.
+        # Starting attendance again must NOT reopen it and must NOT create a
+        # second row — it raises, and the view routes the teacher to the report.
+        session = start_attendance_session(self.teacher, -23.55, -46.63)
+        session.is_active = False
+        session.end_time = timezone.now()
+        session.save(update_fields=['is_active', 'end_time'])
+
+        with self.assertRaises(ValidationError) as e:
+            start_attendance_session(self.teacher, -23.55, -46.63)
+        self.assertIn("already ended", str(e.exception))
+
+        # The ended session stays ended, and no duplicate was created.
+        session.refresh_from_db()
+        self.assertFalse(session.is_active)
+        self.assertEqual(
+            AttendanceSession.objects.filter(routine=self.routine).count(), 1
+        )
+
+    def test_active_session_blocks_a_second_start(self):
+        # §3: while a session is live, a second Start must be refused (the view
+        # sends the teacher to the existing live session instead of duplicating).
+        session = start_attendance_session(self.teacher, -23.55, -46.63)
+        self.assertTrue(session.is_active)
+
+        with self.assertRaises(ValidationError) as e:
+            start_attendance_session(self.teacher, -23.55, -46.63)
+        self.assertIn("already active", str(e.exception))
+        self.assertEqual(
+            AttendanceSession.objects.filter(routine=self.routine).count(), 1
+        )
+
+    def test_reports_count_single_meeting_once(self):
+        # §10: exactly one session row per class meeting means a student is
+        # counted once. After the session ends terminally, a restart attempt is
+        # refused, so no second meeting can inflate the denominator.
+        from academics.report_service import get_student_attendance_summary
+
+        session = start_attendance_session(self.teacher, -23.55, -46.63)
+        payload = generate_qr_payload(session)
+        process_checkin(self.student_a, payload, self.student_a_token, -23.55, -46.63)
+
+        session.is_active = False
+        session.end_time = timezone.now()
+        session.save(update_fields=['is_active', 'end_time'])
+
+        # Terminal: cannot start another session for the same class today.
+        with self.assertRaises(ValidationError):
+            start_attendance_session(self.teacher, -23.55, -46.63)
+
+        summary = get_student_attendance_summary(self.student_a)
+        self.assertEqual(summary['total_eligible'], 1)  # one meeting, not two
+        self.assertEqual(summary['total_present'], 1)   # counted once
+        self.assertEqual(summary['percentage'], 100.0)
+
     def test_qr_signature_and_expiration(self):
         self.settings.qr_expiry_seconds = 2
         self.settings.save()
@@ -99,7 +155,7 @@ class AttendanceEngineTests(TestCase):
         ptime.sleep(3)
         with self.assertRaises(ValidationError) as e:
             validate_qr_payload(payload)
-        self.assertIn("expirado", str(e.exception))
+        self.assertIn("expired", str(e.exception))
 
     def test_gps_distance(self):
         # Teacher at Paulista Ave, Student at nearby block
@@ -136,7 +192,17 @@ class AttendanceEngineTests(TestCase):
         # Duplicate checkin
         with self.assertRaises(ValidationError) as e:
             process_checkin(self.student_a, payload, self.student_a_token, -23.55, -46.63)
-        self.assertIn("já registrada", str(e.exception))
+        self.assertIn("already recorded for this session", str(e.exception))
+
+    def test_duplicate_record_blocked_at_db_level(self):
+        # Brief §11: (session, student) uniqueness is enforced by the DATABASE,
+        # not only the service pre-check — the final guard against races.
+        from django.db import IntegrityError, transaction
+        session = start_attendance_session(self.teacher, -23.55, -46.63)
+        AttendanceRecord.objects.create(session=session, student=self.student_a, status="PRESENT")
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                AttendanceRecord.objects.create(session=session, student=self.student_a, status="PRESENT")
 
     def test_unauthorized_student_rejection(self):
         session = start_attendance_session(self.teacher, 0, 0)
@@ -145,7 +211,7 @@ class AttendanceEngineTests(TestCase):
 
         with self.assertRaises(ValidationError) as e:
             process_checkin(self.student_unauthorized, payload, token, 0, 0)
-        self.assertIn("não está matriculado", str(e.exception))
+        self.assertIn("not eligible", str(e.exception))
 
     def test_gps_distance_rejection(self):
         session = start_attendance_session(self.teacher, -23.55, -46.63)
@@ -154,7 +220,7 @@ class AttendanceEngineTests(TestCase):
         # Student is far away (SP vs RJ)
         with self.assertRaises(ValidationError) as e:
             process_checkin(self.student_a, payload, self.student_a_token, -22.90, -43.20)
-        self.assertIn("muito longe", str(e.exception))
+        self.assertIn("outside the allowed attendance area", str(e.exception))
 
     def test_device_rejection(self):
         session = start_attendance_session(self.teacher, 0, 0)
@@ -162,4 +228,4 @@ class AttendanceEngineTests(TestCase):
 
         with self.assertRaises(ValidationError) as e:
             process_checkin(self.student_a, payload, "wrong_token", 0, 0)
-        self.assertIn("Dispositivo inválido", str(e.exception))
+        self.assertIn("device is not authorized", str(e.exception))

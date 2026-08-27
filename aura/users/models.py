@@ -6,7 +6,7 @@ class User(AbstractUser):
     class Role(models.TextChoices):
         ADMIN = "ADMIN", "Admin"
         PROFESSOR = "PROFESSOR", "Professor"
-        ALUNO = "ALUNO", "Aluno"
+        ALUNO = "ALUNO", "Student"
 
     role = models.CharField(
         max_length=20,
@@ -47,7 +47,11 @@ class Device(models.Model):
 
 class StudentProfile(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='student_profile')
-    # Additional student metadata will go here in Phase 2
+    # Official college student ID / roll number. This is authoritative academic
+    # identity: it is set by the admin (or a data import) and shown READ-ONLY to
+    # the student — never editable from the student portal. Blank means "not
+    # assigned yet", in which case the portal falls back to the username.
+    student_id = models.CharField(max_length=30, blank=True, default="")
 
     def __str__(self):
         return f"Student Profile: {self.user.username}"

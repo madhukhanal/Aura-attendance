@@ -1,0 +1,13 @@
+{% load l10n %}
+{# Overall attendance ring on a white surface. Expects `cal.overall.percentage`
+   and a `ringstate` class (is-good / is-warning / is-risk). #}
+<div class="ring ring--onlight {{ ringstate }}" style="--pct: {{ cal.overall.percentage|unlocalize }}">
+  <svg viewBox="0 0 120 120" aria-hidden="true">
+    <circle class="ring__track" cx="60" cy="60" r="54"></circle>
+    <circle class="ring__value" cx="60" cy="60" r="54"></circle>
+  </svg>
+  <div class="ring__label">
+    <span class="ring__num">{{ cal.overall.percentage|floatformat:"-1" }}</span>
+    <span class="ring__cap">%</span>
+  </div>
+</div>

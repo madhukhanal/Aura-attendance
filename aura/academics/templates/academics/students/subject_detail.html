@@ -1,0 +1,106 @@
+{% extends 'base_student.html' %}
+{% load i18n l10n %}
+{% block title %}{{ subject.name }} — {% trans "Techspire College" %}{% endblock %}
+
+{% block content %}
+<a href="{% url 'student_attendance' %}" class="small d-inline-flex align-items-center gap-1 mb-3">&larr; {% trans "All subjects" %}</a>
+
+{# ---- Subject header + overall ring ---- #}
+<div class="sp-card mb-4 sp-fade">
+  <div class="row align-items-center g-3">
+    <div class="col">
+      <span class="subject-card__code">{{ subject.code }}</span>
+      <h1 class="sp-section-title mt-2" style="font-size:1.5rem;">{{ subject.name }}</h1>
+      <p class="text-muted mb-0">
+        {% if cal.overall.total_eligible %}
+          {% blocktrans with p=cal.overall.total_present t=cal.overall.total_eligible %}Present at {{ p }} of {{ t }} completed classes overall.{% endblocktrans %}
+        {% else %}
+          {% trans "No completed classes recorded yet for this subject." %}
+        {% endif %}
+      </p>
+    </div>
+    <div class="col-auto">
+      {% if cal.overall.total_eligible %}
+        {% if cal.overall.percentage >= 75 %}{% with ringstate="is-good" %}{% include "academics/students/_ring_light.html" %}{% endwith %}
+        {% elif cal.overall.percentage >= 50 %}{% with ringstate="is-warning" %}{% include "academics/students/_ring_light.html" %}{% endwith %}
+        {% else %}{% with ringstate="is-risk" %}{% include "academics/students/_ring_light.html" %}{% endwith %}{% endif %}
+      {% else %}
+        <div class="ring ring--onlight" style="--pct: 0">
+          <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring__track" cx="60" cy="60" r="54"></circle></svg>
+          <div class="ring__label"><span class="ring__num">—</span></div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{# ---- Calendar ---- #}
+<div class="sp-card sp-fade">
+  <div class="cal-head">
+    <h2 class="cal-title">{{ cal.month_name }} {{ cal.year }}</h2>
+    <div class="cal-nav">
+      <a href="?year={{ cal.prev.year }}&month={{ cal.prev.month }}" aria-label="{% trans 'Previous month' %}" rel="nofollow">&lsaquo;</a>
+      {% if cal.is_current_month %}
+        <span class="is-disabled" aria-hidden="true">&rsaquo;</span>
+      {% else %}
+        <a href="?year={{ cal.next.year }}&month={{ cal.next.month }}" aria-label="{% trans 'Next month' %}" rel="nofollow">&rsaquo;</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="cal-grid mb-1">
+    {% for label in cal.weekday_labels %}
+      <div class="cal-dow">{{ label }}</div>
+    {% endfor %}
+  </div>
+
+  <div class="cal-grid">
+    {% for week in cal.weeks %}
+      {% for cell in week %}
+        <div class="cal-cell cal-cell--{{ cell.status }}{% if cell.is_today %} is-today{% endif %}"
+             {% if cell.in_month %}title="{% if cell.status == 'present' %}{% trans 'Present' %}{% elif cell.status == 'late' %}{% trans 'Late' %}{% elif cell.status == 'absent' %}{% trans 'Absent' %}{% elif cell.status == 'pending' %}{% trans 'Class in progress' %}{% else %}{% trans 'No class' %}{% endif %}"{% endif %}>
+          <span class="cal-cell__num">{{ cell.day }}</span>
+          {% if cell.status == 'present' %}<span class="cal-cell__tag">&#10003;</span>
+          {% elif cell.status == 'late' %}<span class="cal-cell__tag">{% trans "late" %}</span>
+          {% elif cell.status == 'absent' %}<span class="cal-cell__tag">&#10007;</span>
+          {% elif cell.status == 'pending' %}<span class="cal-cell__tag">&hellip;</span>{% endif %}
+        </div>
+      {% endfor %}
+    {% endfor %}
+  </div>
+
+  {# ---- Legend ---- #}
+  <div class="cal-legend">
+    <span class="cal-legend__item"><span class="cal-legend__swatch cal-legend__swatch--present"></span>{% trans "Present" %}</span>
+    <span class="cal-legend__item"><span class="cal-legend__swatch cal-legend__swatch--late"></span>{% trans "Late" %}</span>
+    <span class="cal-legend__item"><span class="cal-legend__swatch cal-legend__swatch--absent"></span>{% trans "Absent" %}</span>
+    <span class="cal-legend__item"><span class="cal-legend__swatch cal-legend__swatch--no_class"></span>{% trans "No class" %}</span>
+    <span class="cal-legend__item"><span class="cal-legend__swatch" style="box-shadow:0 0 0 2px var(--brand);"></span>{% trans "Today" %}</span>
+  </div>
+</div>
+
+{# ---- Month summary ---- #}
+<div class="sp-card mt-4 sp-fade">
+  <div class="sp-eyebrow mb-3">{% trans "This month" %}</div>
+  <div class="cal-summary">
+    <div class="cal-summary__item">
+      <span class="cal-summary__num" style="color:var(--success);">{{ cal.summary.present }}</span>
+      <span class="cal-summary__label">{% trans "Present" %}</span>
+    </div>
+    <div class="cal-summary__item">
+      <span class="cal-summary__num" style="color:var(--warning);">{{ cal.summary.late }}</span>
+      <span class="cal-summary__label">{% trans "Late" %}</span>
+    </div>
+    <div class="cal-summary__item">
+      <span class="cal-summary__num" style="color:var(--danger);">{{ cal.summary.absent }}</span>
+      <span class="cal-summary__label">{% trans "Absent" %}</span>
+    </div>
+    <div class="cal-summary__item">
+      <span class="cal-summary__num">
+        {% if cal.summary.percentage is not None %}{{ cal.summary.percentage|floatformat:"-1" }}%{% else %}—{% endif %}
+      </span>
+      <span class="cal-summary__label">{% trans "Month rate" %}</span>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block title %}{% trans "Manual attendance" %} — Techspire College{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <span class="eyebrow">{% if is_admin %}{% trans "Admin" %}{% else %}{% trans "Professor" %}{% endif %}</span>
+  <h1 class="h3 mb-1">{% trans "Manual attendance" %}</h1>
+  <p class="lead mb-0">
+    {% if is_admin %}
+      {% trans "Pick any session to record attendance for a student who could not scan." %}
+    {% else %}
+      {% trans "Pick one of your sessions to record attendance for a student who could not scan." %}
+    {% endif %}
+  </p>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    {% if sessions %}
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+          <thead>
+            <tr>
+              <th>{% trans "Class" %}</th>
+              <th>{% trans "Group" %}</th>
+              {% if is_admin %}<th>{% trans "Teacher" %}</th>{% endif %}
+              <th>{% trans "Date" %}</th>
+              <th>{% trans "Status" %}</th>
+              <th class="text-end">{% trans "Action" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in sessions %}
+              <tr>
+                <td>
+                  <div class="fw-semibold">{{ s.routine.subject.name }}</div>
+                  <div class="fw-mono small text-muted">{{ s.routine.subject.code }}</div>
+                </td>
+                <td>{{ s.routine.teaching_group.name }}</td>
+                {% if is_admin %}
+                  <td>{{ s.teacher.get_full_name|default:s.teacher.username }}</td>
+                {% endif %}
+                <td>
+                  <div>{{ s.start_time|date:"M d, Y" }}</div>
+                  <div class="fw-mono small text-muted">{{ s.start_time|time:"H:i" }}</div>
+                </td>
+                <td>
+                  {% if s.is_active %}
+                    <span class="pill pill--good">● {% trans "Live" %}</span>
+                  {% else %}
+                    <span class="pill">{% trans "Closed" %}</span>
+                  {% endif %}
+                </td>
+                <td class="text-end">
+                  <a href="{% url 'manual_attendance' s.id %}" class="btn btn-primary btn-sm">
+                    {% trans "Mark attendance" %}
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="card-body">
+        <div class="empty-state">
+          <div class="empty-state__mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          </div>
+          <h5>{% trans "No sessions yet" %}</h5>
+          <p class="mb-0">
+            {% if is_admin %}
+              {% trans "Attendance sessions will appear here once teachers start taking attendance." %}
+            {% else %}
+              {% trans "Start an attendance session first, then you can adjust it manually here." %}
+            {% endif %}
+          </p>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

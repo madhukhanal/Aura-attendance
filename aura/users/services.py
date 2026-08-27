@@ -3,6 +3,7 @@ import ipaddress
 from django.utils import timezone
 from django.contrib.auth.hashers import make_password, check_password
 from django.core.exceptions import ValidationError
+from academics.models import AuditLog
 from .models import Device, AllowedNetwork
 
 def register_device(user) -> str:
@@ -21,9 +22,17 @@ def register_device(user) -> str:
     token_hash = make_password(raw_token)
     
     # Save to database
-    Device.objects.create(
+    device = Device.objects.create(
         user=user,
         device_token_hash=token_hash
+    )
+    
+    AuditLog.objects.create(
+        action="DEVICE_REGISTERED",
+        user=user,
+        target_model="Device",
+        target_id=device.id,
+        details={"raw_token_issued": True}
     )
     
     return raw_token
@@ -53,6 +62,14 @@ def revoke_device(device: Device):
     device.is_revoked = True
     device.revoked_at = timezone.now()
     device.save(update_fields=['is_revoked', 'revoked_at'])
+    
+    AuditLog.objects.create(
+        action="DEVICE_REVOKED",
+        user=device.user,
+        target_model="Device",
+        target_id=device.id,
+        details={"revoked_by_reset": False}
+    )
 
 def reset_student_device(user):
     """
@@ -64,6 +81,15 @@ def reset_student_device(user):
         device.is_revoked = True
         device.revoked_at = now
     Device.objects.bulk_update(active_devices, ['is_revoked', 'revoked_at'])
+    
+    for device in active_devices:
+        AuditLog.objects.create(
+            action="DEVICE_REVOKED",
+            user=user,
+            target_model="Device",
+            target_id=device.id,
+            details={"revoked_by_reset": True}
+        )
 
 def get_client_ip(request) -> str:
     """

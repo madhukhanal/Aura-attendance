@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Access Denied (403)" %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 text-center">
+        <h1 class="display-1 text-danger">403</h1>
+        <h2 class="mb-4">{% trans "Access Denied" %}</h2>
+        <p class="lead">{% trans "You do not have permission to view this page or perform this action." %}</p>
+        <a href="{% url 'dashboard' %}" class="btn btn-primary mt-3">{% trans "Return to Dashboard" %}</a>
+    </div>
+</div>
+{% endblock %}

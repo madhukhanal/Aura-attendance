@@ -1,0 +1,55 @@
+{% extends 'base_student.html' %}
+{% load i18n l10n %}
+{% block title %}{% trans "Attendance" %} — {% trans "Techspire College" %}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 sp-fade">
+  <div>
+    <div class="sp-eyebrow">{% trans "Subject-wise attendance" %}</div>
+    <h1 class="sp-section-title" style="font-size:1.6rem;">{% trans "Your attendance" %}</h1>
+  </div>
+  <div class="d-flex align-items-center gap-3">
+    <div class="text-end">
+      <div class="sp-eyebrow">{% trans "Overall" %}</div>
+      <div style="font-family:var(--font-display);font-weight:700;font-size:1.6rem;color:var(--brand-dark);">
+        {% if overall.total_eligible %}{{ overall.percentage|floatformat:"-1" }}%{% else %}—{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if subjects %}
+  <p class="text-muted mb-3 d-sm-none small">{% trans "Swipe to see more subjects →" %}</p>
+  <div class="subject-grid sp-fade">
+    {% for s in subjects %}
+      <a href="{% url 'student_subject_detail' s.subject.id %}" class="subject-card">
+        <div class="subject-card__top">
+          <span class="subject-card__code">{{ s.subject.code }}</span>
+          <span class="subject-card__pct is-{{ s.status }}">
+            {% if s.has_data %}{{ s.percentage|floatformat:"-1" }}%{% else %}—{% endif %}
+          </span>
+        </div>
+        <span class="subject-card__name">{{ s.subject.name }}</span>
+        <div class="meter">
+          <div class="meter__fill is-{{ s.status }}" style="width: {% if s.has_data %}{{ s.percentage|unlocalize }}{% else %}0{% endif %}%;"></div>
+        </div>
+        <span class="subject-card__meta">
+          {% if s.has_data %}
+            {% blocktrans with p=s.total_present t=s.total_eligible %}{{ p }} / {{ t }} classes present{% endblocktrans %}
+          {% else %}
+            {% trans "No classes recorded yet" %}
+          {% endif %}
+        </span>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="sp-card">
+    <div class="sp-empty">
+      <div class="sp-empty__mark">&#128218;</div>
+      <h5>{% trans "No subjects to show" %}</h5>
+      <p class="mb-0">{% trans "You are not currently assigned to any subjects. Please contact the college administration if this looks wrong." %}</p>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

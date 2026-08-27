@@ -1,62 +1,82 @@
 {% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "My Reports" %} — Techspire College{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
-    <h2>Minhas Turmas (Professor)</h2>
-    
-    <div class="row mt-4">
-        <div class="col-md-4">
-            <h4>Disciplinas Atuais</h4>
-            <ul class="list-group">
-                {% for routine in routines %}
-                <li class="list-group-item">
-                    <strong>{{ routine.subject.code }}</strong> - {{ routine.teaching_group.name }}<br>
-                    <small>{{ routine.get_weekday_display }} ({{ routine.start_time|time:"H:i" }} - {{ routine.end_time|time:"H:i" }})</small>
-                </li>
-                {% empty %}
-                <li class="list-group-item">Nenhuma disciplina alocada.</li>
-                {% endfor %}
-            </ul>
+<div class="page-head">
+  <span class="eyebrow">{% trans "Professor" %}</span>
+  <h1 class="h3 mb-1">{% trans "My Reports" %}</h1>
+  <p class="lead mb-0">{% trans "Every attendance session you've run, newest first. Open one to see the full roster." %}</p>
+</div>
+
+<div class="card">
+  <div class="card-header">{% trans "Session history" %}</div>
+  <div class="card-body p-0">
+    {% if session_rows %}
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+          <thead>
+            <tr>
+              <th>{% trans "Date" %}</th>
+              <th>{% trans "Class" %}</th>
+              <th>{% trans "Time" %}</th>
+              <th class="text-center">{% trans "Present" %}</th>
+              <th class="text-center">{% trans "Late" %}</th>
+              <th class="text-center">{% trans "Absent" %}</th>
+              <th class="text-center">{% trans "Rate" %}</th>
+              <th>{% trans "Status" %}</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in session_rows %}
+            <tr>
+              <td class="fw-mono small text-nowrap">{{ row.session.start_time|date:"M j, Y" }}</td>
+              <td>
+                <span class="fw-semibold">{{ row.session.routine.subject.name }}</span>
+                <span class="text-muted fw-mono small">{{ row.session.routine.subject.code }}</span>
+                <span class="d-block">
+                  <span class="badge rounded-pill text-bg-light border">{{ row.class_type }}</span>
+                  {% for s in row.sections %}
+                    <span class="badge rounded-pill text-bg-secondary">{{ s.name }}</span>
+                  {% empty %}
+                    <span class="text-muted small">{{ row.session.routine.teaching_group.name }}</span>
+                  {% endfor %}
+                </span>
+              </td>
+              <td class="fw-mono small text-nowrap">
+                {{ row.session.start_time|time:"H:i" }}{% if row.session.end_time %}–{{ row.session.end_time|time:"H:i" }}{% endif %}
+              </td>
+              <td class="text-center fw-semibold text-success">{{ row.present }}</td>
+              <td class="text-center fw-semibold text-warning">{{ row.late }}</td>
+              <td class="text-center fw-semibold text-muted">{{ row.absent }}</td>
+              <td class="text-center fw-semibold">{{ row.rate }}%</td>
+              <td>
+                {% if row.session.is_active %}<span class="pill pill--good">● {% trans "Live" %}</span>
+                {% else %}<span class="pill">✓ {% trans "Completed" %}</span>{% endif %}
+              </td>
+              <td class="text-end">
+                {% if row.session.is_active %}
+                  <a href="{% url 'active_session' row.session.id %}" class="btn btn-sm btn-primary">{% trans "Continue" %}</a>
+                {% else %}
+                  <a href="{% url 'session_report' row.session.id %}" class="btn btn-sm btn-outline-secondary">{% trans "View Report" %}</a>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-state__mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
         </div>
-        
-        <div class="col-md-8">
-            <h4>Sessões Registradas</h4>
-            <table class="table table-striped">
-                <thead>
-                    <tr>
-                        <th>Data</th>
-                        <th>Disciplina</th>
-                        <th>Horário</th>
-                        <th>Status</th>
-                        <th>Ações</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for session in sessions %}
-                    <tr>
-                        <td>{{ session.date }}</td>
-                        <td>{{ session.routine.subject.name }}</td>
-                        <td>{{ session.start_time|time:"H:i" }}</td>
-                        <td>
-                            {% if session.is_active %}
-                            <span class="badge bg-success">Em Andamento</span>
-                            {% else %}
-                            <span class="badge bg-secondary">Encerrada</span>
-                            {% endif %}
-                        </td>
-                        <td>
-                            <!-- Em uma versão completa, abriria os detalhes da sessão -->
-                            <button class="btn btn-sm btn-outline-info" disabled>Ver Presenças</button>
-                        </td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="5" class="text-center">Nenhuma sessão registrada.</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
+        <h5>{% trans "No sessions yet" %}</h5>
+        <p class="mb-0">{% trans "Start a session from your dashboard to begin recording attendance. It will appear here afterwards." %}</p>
+      </div>
+    {% endif %}
+  </div>
 </div>
 {% endblock %}

@@ -1,9 +1,9 @@
 {% extends 'base.html' %}
-{% block title %}Upload de Importação{% endblock %}
+{% block title %}Data Import{% endblock %}
 {% block content %}
 <div class="container mt-4">
-    <h2>Nova Importação de Dados</h2>
-    <p class="text-muted">Faça o upload de um arquivo CSV ou Excel (.xlsx). Você poderá mapear as colunas na próxima etapa antes de salvar.</p>
+    <h2>New Data Import</h2>
+    <p class="text-muted">Upload a CSV or Excel (.xlsx) file. You will be able to map the columns in the next step before saving.</p>
 
     {% if error %}
     <div class="alert alert-danger">{{ error }}</div>
@@ -13,20 +13,20 @@
         <form method="POST" enctype="multipart/form-data">
             {% csrf_token %}
             <div class="mb-3">
-                <label for="import_type" class="form-label">Tipo de Importação</label>
+                <label for="import_type" class="form-label">Import Type</label>
                 <select name="import_type" id="import_type" class="form-select" required>
                     {% for value, label in import_types %}
                         <option value="{{ value }}">{{ label }}</option>
                     {% endfor %}
                 </select>
             </div>
-            
+
             <div class="mb-4">
-                <label for="csv_file" class="form-label">Arquivo (CSV ou Excel)</label>
+                <label for="csv_file" class="form-label">File (CSV or Excel)</label>
                 <input class="form-control" type="file" id="csv_file" name="csv_file" accept=".csv, .xlsx" required>
             </div>
-            
-            <button type="submit" class="btn btn-primary w-100">Próxima Etapa: Mapear Colunas</button>
+
+            <button type="submit" class="btn btn-primary w-100">Next Step: Map Columns</button>
         </form>
     </div>
 </div>

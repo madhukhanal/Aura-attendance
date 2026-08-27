@@ -1,65 +1,97 @@
 {% extends 'base.html' %}
-{% block title %}Dashboard do Professor{% endblock %}
-{% block content %}
-<div class="container mt-5">
-    <h2>Dashboard de Presença</h2>
-    
-    {% if error %}
-    <div class="alert alert-danger">{{ error }}</div>
-    {% endif %}
+{% load i18n %}
+{% block title %}{% trans "Start attendance" %} — Techspire College{% endblock %}
 
+{% block content %}
+<div class="page-head">
+  <span class="eyebrow">{% trans "Professor" %}</span>
+  <h1 class="h3 mb-1">{% trans "Start attendance" %}</h1>
+  <p class="lead mb-0">{% trans "Your location anchors the session. Students must be nearby to check in." %}</p>
+</div>
+
+{% if error %}
+  <div class="alert alert-error" role="alert">{{ error }}</div>
+{% endif %}
+
+<div class="row justify-content-center">
+  <div class="col-lg-7">
     {% if active_session %}
-        <div class="card bg-success text-white mb-4">
-            <div class="card-body">
-                <h4 class="card-title">Sessão em Andamento</h4>
-                <p class="card-text">Turma: {{ active_session.routine.teaching_group.name }}</p>
-                <a href="{% url 'active_session' active_session.id %}" class="btn btn-light">Ver QR Code</a>
-            </div>
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+            <span class="pill pill--good">● {% trans "Session live" %}</span>
+          </div>
+          <h4 class="mb-1">{{ active_session.routine.subject.name }}</h4>
+          <p class="text-muted mb-4">{{ active_session.routine.teaching_group.name }}</p>
+          <a href="{% url 'active_session' active_session.id %}" class="btn btn-primary">{% trans "Open live QR" %}</a>
         </div>
+      </div>
+    {% elif routine %}
+      <div class="card">
+        <div class="card-body">
+          <span class="eyebrow">{% trans "Class scheduled now" %}</span>
+          <h4 class="mb-1">{{ routine.subject.name }} <span class="text-muted fw-mono fs-6">{{ routine.subject.code }}</span></h4>
+          <p class="text-muted mb-1">{{ routine.teaching_group.name }}</p>
+          <p class="fw-mono small mb-4">{{ routine.start_time|time:"H:i" }}–{{ routine.end_time|time:"H:i" }}</p>
+
+          <form action="{% url 'start_session' %}" method="POST" id="startSessionForm">
+            {% csrf_token %}
+            <input type="hidden" name="lat" id="latInput">
+            <input type="hidden" name="lon" id="lonInput">
+            <button type="button" class="btn btn-primary btn-lg" id="startBtn" onclick="getLocationAndStart()">
+              <span class="btn-spinner" aria-hidden="true"></span>
+              <span class="btn-label">{% trans "Start attendance" %}</span>
+            </button>
+          </form>
+          <div id="gpsStatus" class="form-text mt-2"></div>
+        </div>
+      </div>
     {% else %}
-        {% if routine %}
-            <div class="card mb-4">
-                <div class="card-body">
-                    <h4 class="card-title">Aula Atual: {{ routine.teaching_group.name }}</h4>
-                    <p class="card-text">Matéria: {{ routine.subject.name }} ({{ routine.subject.code }})</p>
-                    <p class="card-text">Horário: {{ routine.start_time|time:"H:i" }} - {{ routine.end_time|time:"H:i" }}</p>
-                    
-                    <form action="{% url 'start_session' %}" method="POST" id="startSessionForm">
-                        {% csrf_token %}
-                        <input type="hidden" name="lat" id="latInput">
-                        <input type="hidden" name="lon" id="lonInput">
-                        <button type="button" class="btn btn-primary" onclick="getLocationAndStart()">Iniciar Chamada</button>
-                    </form>
-                    <div id="gpsStatus" class="mt-2 text-muted"></div>
-                </div>
+      <div class="card">
+        <div class="card-body">
+          <div class="empty-state">
+            <div class="empty-state__mark" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
             </div>
-        {% else %}
-            <div class="alert alert-info">
-                Nenhuma aula agendada para este horário.
-            </div>
-        {% endif %}
+            <h5>{% trans "No class scheduled right now" %}</h5>
+            <p class="mb-0">{% trans "You can start a session only during one of your timetabled classes." %}</p>
+          </div>
+        </div>
+      </div>
     {% endif %}
+  </div>
 </div>
 
 <script>
 function getLocationAndStart() {
-    const status = document.getElementById('gpsStatus');
-    status.innerText = "Obtendo localização GPS...";
-    
-    if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-            function(position) {
-                document.getElementById('latInput').value = position.coords.latitude;
-                document.getElementById('lonInput').value = position.coords.longitude;
-                document.getElementById('startSessionForm').submit();
-            },
-            function(error) {
-                status.innerText = "Erro ao obter localização. Permita o acesso ao GPS no navegador.";
-            }
-        );
-    } else {
-        status.innerText = "Geolocalização não é suportada por este navegador.";
-    }
+  const status = document.getElementById('gpsStatus');
+  const btn = document.getElementById('startBtn');
+  const label = btn.querySelector('.btn-label');
+  status.textContent = "{% trans 'Getting your location…' %}";
+  btn.classList.add('is-loading');
+  btn.setAttribute('disabled', 'disabled');
+  if (label) label.textContent = "{% trans 'Starting…' %}";
+
+  function fail(msg) {
+    status.textContent = msg;
+    btn.classList.remove('is-loading');
+    btn.removeAttribute('disabled');
+    if (label) label.textContent = "{% trans 'Start attendance' %}";
+  }
+
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      function (position) {
+        document.getElementById('latInput').value = position.coords.latitude;
+        document.getElementById('lonInput').value = position.coords.longitude;
+        document.getElementById('startSessionForm').submit();
+      },
+      function () { fail("{% trans 'Could not get your location. Please allow location access and try again.' %}"); },
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  } else {
+    fail("{% trans 'This browser does not support location access.' %}");
+  }
 }
 </script>
 {% endblock %}

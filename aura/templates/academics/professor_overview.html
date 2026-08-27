@@ -1,57 +1,152 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}Professor — AURA{% endblock %}
+{% block title %}{% trans "Dashboard" %} — Techspire College{% endblock %}
 
 {% block content %}
-  <div class="d-flex flex-wrap gap-2 mb-3">
-    <a class="btn btn-dark btn-sm" href="{% url 'subject_create' %}">Nova matéria</a>
-    <a class="btn btn-dark btn-sm" href="{% url 'classgroup_create' %}">Nova turma</a>
-    <a class="btn btn-dark btn-sm" href="{% url 'schedule_create' %}">Novo horário</a>
-    <a class="btn btn-outline-dark btn-sm" href="{% url 'enrollment_create' %}">Matricular aluno</a>
+<div class="page-head d-flex flex-wrap justify-content-between align-items-start gap-3">
+  <div>
+    <span class="eyebrow">{% trans "Professor" %}</span>
+    <h1 class="h3 mb-1">{% trans "Welcome back" %}, {{ user.first_name|default:user.username }}</h1>
+    <p class="lead mb-0">{% trans "Your classes for today are below. Start attendance the moment a class goes live." %}</p>
   </div>
+</div>
 
-  <div class="row g-3">
-    <div class="col-lg-6">
-      <div class="card shadow-sm">
-        <div class="card-body">
-          <h1 class="h5 mb-3">Minhas matérias</h1>
-          {% if subjects %}
-            <ul class="list-group">
-              {% for s in subjects %}
-                <li class="list-group-item d-flex justify-content-between align-items-center">
-                  <div>
-                    <div class="fw-semibold">{{ s.code }}</div>
-                    <div class="text-muted small">{{ s.name }}</div>
-                  </div>
-                </li>
-              {% endfor %}
-            </ul>
-          {% else %}
-            <div class="text-muted">Nenhuma matéria cadastrada ainda. Cadastre pelo Admin.</div>
-          {% endif %}
-        </div>
-      </div>
-    </div>
+{# One hidden form drives every "Start attendance" button. The server decides
+   WHICH class is live right now (get_active_routine) — the client never sends a
+   section/subject/routine id (§26). #}
+<form id="startForm" method="post" action="{% url 'start_session' %}" class="d-none">
+  {% csrf_token %}
+  <input type="hidden" name="lat" id="startLat">
+  <input type="hidden" name="lon" id="startLon">
+</form>
+<div id="startError" class="alert alert-warning d-none" role="alert"></div>
 
-    <div class="col-lg-6">
-      <div class="card shadow-sm">
-        <div class="card-body">
-          <h2 class="h5 mb-3">Minhas turmas</h2>
-          {% if classes %}
-            <ul class="list-group">
-              {% for c in classes %}
-                <li class="list-group-item">
-                  <div class="fw-semibold">{{ c.subject.code }} / {{ c.name }}</div>
-                  <div class="text-muted small">{{ c.subject.name }}</div>
-                </li>
-              {% endfor %}
-            </ul>
-          {% else %}
-            <div class="text-muted">Nenhuma turma cadastrada ainda. Cadastre pelo Admin.</div>
-          {% endif %}
-        </div>
-      </div>
-    </div>
+<div class="card mb-4">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>{% trans "Today's classes" %}</span>
+    <span class="text-muted small">{% now "D, d M Y" %}</span>
   </div>
+  <div class="card-body p-0">
+    {% if today_classes %}
+      <ul class="list-group list-group-flush">
+        {% for c in today_classes %}
+        <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div class="me-auto">
+            <div class="fw-semibold">
+              {{ c.routine.subject.name }}
+              <span class="text-muted fw-mono small">{{ c.routine.subject.code }}</span>
+            </div>
+            <div class="text-muted small mb-1">
+              <span class="badge-soft badge-soft--lavender">{{ c.class_type }}</span>
+              <span class="fw-mono ms-1">{{ c.routine.start_time|time:"H:i" }}–{{ c.routine.end_time|time:"H:i" }}</span>
+            </div>
+            <div class="d-flex flex-wrap gap-1">
+              {% for s in c.sections %}
+                <span class="badge-soft badge-soft--mint">{{ s.name }}</span>
+              {% empty %}
+                <span class="text-muted small">{{ c.routine.teaching_group.name }}</span>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            {% if c.status == 'live' %}<span class="pill pill--good">● {{ c.status_label }}</span>
+            {% elif c.status == 'upcoming' %}<span class="pill pill--warn">{{ c.status_label }}</span>
+            {% elif c.status == 'completed' %}<span class="pill">✓ {{ c.status_label }}</span>
+            {% else %}<span class="pill">{{ c.status_label }}</span>{% endif %}
+
+            {% if c.action == 'continue' %}
+              <a href="{% url 'active_session' c.session.id %}" class="btn btn-sm btn-primary">{% trans "Continue" %}</a>
+            {% elif c.action == 'report' %}
+              <a href="{% url 'session_report' c.session.id %}" class="btn btn-sm btn-outline-secondary">{% trans "View Report" %}</a>
+            {% elif c.action == 'start' %}
+              <button type="button" class="btn btn-sm btn-primary" data-start-attendance>{% trans "Start Attendance" %}</button>
+            {% endif %}
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-state__mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        </div>
+        <h5>{% trans "No classes scheduled today" %}</h5>
+        <p class="mb-0">{% trans "Your timetabled classes for today will appear here, ready to start when they go live." %}</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card mb-4">
+  <div class="card-header">{% trans "My weekly timetable" %}</div>
+  <div class="card-body p-0">
+    {% if routines %}
+      <ul class="list-group list-group-flush">
+        {% for r in routines %}
+        <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div>
+            <div class="fw-semibold">{{ r.subject.code }} — {{ r.subject.name }}</div>
+            <div class="text-muted small">{{ r.teaching_group.name }}</div>
+          </div>
+          <div class="text-muted small fw-mono text-end">
+            {{ r.get_weekday_display }}<br>{{ r.start_time|time:"H:i" }}–{{ r.end_time|time:"H:i" }}
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty-state"><h5>{% trans "No routines assigned" %}</h5><p class="mb-0">{% trans "An administrator sets up your weekly timetable." %}</p></div>
+    {% endif %}
+  </div>
+</div>
 {% endblock %}
 
+{% block extra_js %}
+<script>
+  // Start-attendance geolocation flow (§2): the class card's button captures the
+  // teacher's location and POSTs to the server, which starts the session and
+  // sends the teacher straight to the LIVE screen — no intermediate Start page,
+  // no second click. If a session already exists the server routes to it (live)
+  // or to its report (ended, terminal).
+  (function () {
+    var form = document.getElementById('startForm');
+    var errBox = document.getElementById('startError');
+    var buttons = document.querySelectorAll('[data-start-attendance]');
+    if (!form || !buttons.length) return;
+
+    function showError(msg) {
+      errBox.textContent = msg;
+      errBox.classList.remove('d-none');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startAttendance(btn) {
+      errBox.classList.add('d-none');
+      if (!navigator.geolocation) {
+        showError("{% trans 'Location is required to start attendance, but this browser does not support geolocation.' %}");
+        return;
+      }
+      buttons.forEach(function (b) { b.disabled = true; });
+      btn.textContent = "{% trans 'Locating…' %}";
+      navigator.geolocation.getCurrentPosition(
+        function (pos) {
+          document.getElementById('startLat').value = pos.coords.latitude;
+          document.getElementById('startLon').value = pos.coords.longitude;
+          form.submit();
+        },
+        function () {
+          buttons.forEach(function (b) { b.disabled = false; });
+          btn.textContent = "{% trans 'Start Attendance' %}";
+          showError("{% trans 'Location access is required to start attendance. Please allow location and try again.' %}");
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    }
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () { startAttendance(btn); });
+    });
+  })();
+</script>
+{% endblock %}

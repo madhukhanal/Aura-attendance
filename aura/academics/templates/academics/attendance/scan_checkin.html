@@ -1,0 +1,222 @@
+{% extends 'base_student.html' %}
+{% load i18n %}
+{% block title %}{% trans "Check in" %} — {% trans "Techspire College" %}{% endblock %}
+
+{% block content %}
+<div class="page-head text-center">
+  <span class="eyebrow">{% trans "Attendance" %}</span>
+  <h1 class="h3 mb-1">{% trans "Check in" %}</h1>
+  {% if session %}
+    <p class="lead mb-0">{% trans "Confirm your details to record attendance." %}</p>
+  {% endif %}
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+
+    {% if blocked %}
+      {# Non-student opened the link (e.g. a professor testing the QR). #}
+      <div class="card">
+        <div class="card-body result-card">
+          <div class="result-badge result-badge--err" aria-hidden="true">!</div>
+          <h4 class="text-center mb-1">{{ blocked }}</h4>
+          <p class="text-muted text-center mb-4">{% trans "Sign in with your student account to record attendance." %}</p>
+          <a href="/" class="btn btn-primary w-100">{% trans "Back to home" %}</a>
+        </div>
+      </div>
+
+    {% elif prevalidation_error %}
+      {# Token was invalid, expired, or the session is closed. Same wording a #}
+      {# POST would have returned — we just surface it before the student taps. #}
+      <div class="card">
+        <div class="card-body result-card">
+          <div class="result-badge result-badge--err" aria-hidden="true">!</div>
+          <h4 class="text-center mb-1">{% trans "Check-in failed" %}</h4>
+          <p class="text-muted text-center mb-4">{{ prevalidation_error }}</p>
+          <a href="{% url 'student_home' %}" class="btn btn-primary w-100">{% trans "Back to dashboard" %}</a>
+        </div>
+      </div>
+
+    {% elif session %}
+      {{ payload|json_script:"scanPayload" }}
+
+      {# Pre-check panel: show the class, explain the permissions, then check in #}
+      <div id="precheckCard" class="card">
+        <div class="card-body">
+          <div class="text-center mb-3">
+            <span class="eyebrow">{% trans "You are checking in to" %}</span>
+            <h4 class="mb-0">{{ routine.subject.name }}
+              <span class="text-muted fw-mono fs-6">{{ routine.subject.code }}</span>
+            </h4>
+          </div>
+
+          <table class="result-table mb-3">
+            <tbody>
+              <tr><th>{% trans "Group" %}</th><td>{{ routine.teaching_group.name }}</td></tr>
+              <tr><th>{% trans "Teacher" %}</th><td>{{ session.teacher.get_full_name|default:session.teacher.username }}</td></tr>
+            </tbody>
+          </table>
+
+          <p class="text-muted small mb-3">
+            {% trans "When you tap Check in, your browser will ask to share your location and to register this browser as your attendance device. Both are required to confirm you are present in class." %}
+          </p>
+
+          <button type="button" id="checkinBtn" class="btn btn-primary w-100" onclick="startCheckin()">
+            {% trans "Check in now" %}
+          </button>
+        </div>
+      </div>
+
+      {# Loading #}
+      <div id="loading" class="card d-none">
+        <div class="card-body text-center py-5">
+          <div class="spinner-border text-primary" role="status" style="width:3rem;height:3rem;">
+            <span class="visually-hidden">{% trans "Processing…" %}</span>
+          </div>
+          <h5 class="mt-3 mb-0">{% trans "Verifying your location and device…" %}</h5>
+        </div>
+      </div>
+
+      {# Structured result #}
+      <div id="resultCard" class="card d-none">
+        <div class="card-body result-card">
+          <div id="resultBadge" class="result-badge" aria-hidden="true"></div>
+          <h4 id="resultTitle" class="text-center mb-1"></h4>
+          <p id="resultSub" class="text-muted text-center mb-4"></p>
+
+          <table class="result-table" id="resultTable">
+            <tbody>
+              <tr id="rowSubject"><th>{% trans "Subject" %}</th><td data-cell="subject"></td></tr>
+              <tr id="rowGroup"><th>{% trans "Group" %}</th><td data-cell="group"></td></tr>
+              <tr id="rowTeacher"><th>{% trans "Teacher" %}</th><td data-cell="teacher"></td></tr>
+              <tr id="rowTime"><th>{% trans "Time" %}</th><td data-cell="time"></td></tr>
+              <tr id="rowStatus"><th>{% trans "Status" %}</th><td data-cell="status"></td></tr>
+            </tbody>
+          </table>
+
+          <div class="d-flex gap-2 mt-4">
+            <a href="{% url 'student_home' %}" class="btn btn-primary flex-fill">{% trans "Back to dashboard" %}</a>
+            <button type="button" id="retryBtn" class="btn btn-outline-secondary flex-fill d-none" onclick="location.reload()">{% trans "Try again" %}</button>
+          </div>
+        </div>
+      </div>
+
+    {% else %}
+      <div class="card">
+        <div class="card-body result-card">
+          <div class="result-badge result-badge--err" aria-hidden="true">!</div>
+          <h4 class="text-center mb-1">{% trans "Check-in failed" %}</h4>
+          <p class="text-muted text-center mb-4">{% trans "Invalid QR Code." %}</p>
+          <a href="{% url 'student_home' %}" class="btn btn-primary w-100">{% trans "Back to dashboard" %}</a>
+        </div>
+      </div>
+    {% endif %}
+
+  </div>
+</div>
+
+{% if session %}
+<script>
+  const precheckCard = document.getElementById('precheckCard');
+  const loading = document.getElementById('loading');
+  const resultCard = document.getElementById('resultCard');
+
+  function show(el) { el.classList.remove('d-none'); }
+  function hide(el) { el.classList.add('d-none'); }
+
+  function renderSuccess(rec) {
+    hide(loading); show(resultCard);
+    const badge = document.getElementById('resultBadge');
+    badge.className = 'result-badge result-badge--ok';
+    badge.textContent = '✓';
+    document.getElementById('resultTitle').textContent = '{% trans "You are checked in" %}';
+    document.getElementById('resultSub').textContent = rec.date || '';
+
+    const set = (cell, val, rowId) => {
+      const td = resultCard.querySelector(`[data-cell="${cell}"]`);
+      if (val) { td.textContent = val; }
+      else { document.getElementById(rowId).style.display = 'none'; }
+    };
+    set('subject', rec.subject_code ? `${rec.subject} (${rec.subject_code})` : rec.subject, 'rowSubject');
+    set('group', rec.group, 'rowGroup');
+    set('teacher', rec.teacher, 'rowTeacher');
+    set('time', rec.time, 'rowTime');
+
+    const statusTd = resultCard.querySelector('[data-cell="status"]');
+    statusTd.innerHTML = '';
+    const pill = document.createElement('span');
+    pill.className = 'pill pill--good';
+    pill.textContent = rec.status_label || rec.status || '{% trans "Present" %}';
+    statusTd.appendChild(pill);
+  }
+
+  function renderError(message) {
+    hide(loading); show(resultCard);
+    const badge = document.getElementById('resultBadge');
+    badge.className = 'result-badge result-badge--err';
+    badge.textContent = '!';
+    document.getElementById('resultTitle').textContent = '{% trans "Check-in failed" %}';
+    document.getElementById('resultSub').textContent = message || '{% trans "Please try again." %}';
+    hide(document.getElementById('resultTable'));
+    show(document.getElementById('retryBtn'));
+  }
+
+  function ensureDevice() {
+    // Confirm the stored token, or bind this browser as the student's single
+    // active device. The server returns the raw token exactly once; we cache
+    // it in localStorage so future check-ins reuse the same device.
+    const stored = localStorage.getItem('device_token') || null;
+    return fetch("{% url 'api_register_device' %}", {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+      body: JSON.stringify({ device_token: stored })
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data && data.device_token) {
+        localStorage.setItem('device_token', data.device_token);
+        return data.device_token;
+      }
+      return stored;
+    })
+    .catch(() => stored);
+  }
+
+  function sendCheckin(qrPayload, lat, lon) {
+    ensureDevice().then(deviceToken => {
+      fetch("{% url 'api_student_checkin' %}", {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+        body: JSON.stringify({ qr_payload: qrPayload, device_token: deviceToken, lat: lat, lon: lon })
+      })
+      .then(r => r.json().then(body => ({ status: r.status, body })))
+      .then(result => {
+        if (result.status === 200 && result.body.success) {
+          renderSuccess(result.body.record || {});
+        } else {
+          renderError(result.body.error || '{% trans "An unknown error occurred." %}');
+        }
+      })
+      .catch(() => renderError('{% trans "Network error. Please check your connection." %}'));
+    });
+  }
+
+  function startCheckin() {
+    const btn = document.getElementById('checkinBtn');
+    if (btn) { btn.disabled = true; }
+    const payload = JSON.parse(document.getElementById('scanPayload').textContent);
+    hide(precheckCard); show(loading);
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        pos => sendCheckin(payload, pos.coords.latitude, pos.coords.longitude),
+        () => sendCheckin(payload, null, null),   // denied/failed → server returns the location message
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    } else {
+      sendCheckin(payload, null, null);
+    }
+  }
+</script>
+{% endif %}
+{% endblock %}

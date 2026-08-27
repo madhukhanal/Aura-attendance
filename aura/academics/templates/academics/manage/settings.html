@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{{ title }} — AURA{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="page-head">
+      <span class="eyebrow">{% trans "Settings" %}</span>
+      <h1 class="h3 mb-1">{{ title }}</h1>
+      <p class="lead mb-0">{{ subtitle }}</p>
+    </div>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+
+      <div class="card mb-4">
+        <div class="card-header">{% trans "Thresholds" %}</div>
+        <div class="card-body">
+          <div class="row g-4">
+            <div class="col-md-6">
+              <label class="form-label" for="{{ form.gps_radius_meters.id_for_label }}">{% trans "GPS radius (meters)" %}</label>
+              {{ form.gps_radius_meters }}
+              <div class="form-text">{% trans "How close a student must be to the teacher's location." %}</div>
+              {% for e in form.gps_radius_meters.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="{{ form.qr_expiry_seconds.id_for_label }}">{% trans "QR expiry (seconds)" %}</label>
+              {{ form.qr_expiry_seconds }}
+              <div class="form-text">{% trans "How often the attendance QR code rotates and refreshes." %}</div>
+              {% for e in form.qr_expiry_seconds.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-4">
+        <div class="card-header">{% trans "Verification rules" %}</div>
+        <div class="card-body">
+          <div class="form-check form-switch mb-3">
+            {{ form.require_gps_verification }}
+            <label class="form-check-label" for="{{ form.require_gps_verification.id_for_label }}">{% trans "Require GPS verification" %}</label>
+            <div class="form-text">{% trans "Reject check-ins made outside the GPS radius." %}</div>
+          </div>
+          <div class="form-check form-switch mb-3">
+            {{ form.require_device_binding }}
+            <label class="form-check-label" for="{{ form.require_device_binding.id_for_label }}">{% trans "Require device binding" %}</label>
+            <div class="form-text">{% trans "Tie each student to a single trusted device." %}</div>
+          </div>
+          <div class="form-check form-switch">
+            {{ form.require_network_verification }}
+            <label class="form-check-label" for="{{ form.require_network_verification.id_for_label }}">{% trans "Require network verification" %}</label>
+            <div class="form-text">{% trans "Only allow check-ins from an allowed campus network." %}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">{% trans "Save settings" %}</button>
+        <a href="{{ back_url }}" class="btn btn-outline-secondary">{% trans "Back" %}</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

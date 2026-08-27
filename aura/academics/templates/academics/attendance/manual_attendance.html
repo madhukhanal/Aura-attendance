@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block title %}{% trans "Manual attendance" %} — Techspire College{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <span class="eyebrow">
+    {% if is_admin %}{% trans "Admin" %}{% else %}{% trans "Professor" %}{% endif %} · {% trans "Manual attendance" %}
+  </span>
+  <h1 class="h3 mb-1">{{ session.routine.subject.name }} <span class="text-muted fw-mono fs-6">{{ session.routine.subject.code }}</span></h1>
+  <p class="lead mb-0">{{ session.routine.teaching_group.name }}</p>
+  <p class="small text-muted mb-0">
+    {{ session.teacher.get_full_name|default:session.teacher.username }}
+    · {{ session.start_time|date:"M d, Y" }} {{ session.start_time|time:"H:i" }}
+    · {% if session.is_active %}<span class="pill pill--good">● {% trans "Live" %}</span>{% else %}<span class="pill">{% trans "Closed" %}</span>{% endif %}
+  </p>
+</div>
+
+<p class="mb-3">
+  <a href="{% url 'manual_attendance_sessions' %}" class="text-muted text-decoration-none">&larr; {% trans "Back to sessions" %}</a>
+</p>
+
+{% if ok_msg %}
+  <div class="alert alert-success" role="alert">{{ ok_msg }}</div>
+{% endif %}
+{% if err_msg %}
+  <div class="alert alert-error" role="alert">{{ err_msg }}</div>
+{% endif %}
+
+<div class="row g-4">
+  <!-- Absent — mark present -->
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h5 class="mb-0">{% trans "Not yet marked" %}</h5>
+          <span class="badge bg-secondary">{{ absent_rows|length }}</span>
+        </div>
+
+        {% if absent_rows %}
+          <p class="small text-muted">{% trans "Record a student who is present but could not scan. A reason is optional." %}</p>
+          <div class="list-group list-group-flush">
+            {% for row in absent_rows %}
+              <form method="POST" action="{% url 'manual_attendance' session.id %}" class="list-group-item px-0 py-3">
+                {% csrf_token %}
+                <input type="hidden" name="student_id" value="{{ row.student.id }}">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                  <span class="fw-semibold">{{ row.student.get_full_name|default:row.student.username }}</span>
+                  <button type="submit" class="btn btn-primary btn-sm flex-shrink-0">{% trans "Mark present" %}</button>
+                </div>
+                <input type="text" name="reason" class="form-control form-control-sm"
+                       placeholder="{% trans 'Reason (optional) — e.g. device not working' %}" maxlength="500">
+              </form>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <div class="empty-state__mark" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+            </div>
+            <h6 class="mb-1">{% trans "Everyone is marked" %}</h6>
+            <p class="mb-0 small">{% trans "All eligible students already have a record for this session." %}</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Present -->
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h5 class="mb-0">{% trans "Present" %}</h5>
+          <span class="badge bg-success">{{ present_count }} / {{ eligible_count }}</span>
+        </div>
+
+        {% if present_rows %}
+          <div class="table-responsive">
+            <table class="table mb-0 align-middle">
+              <thead>
+                <tr>
+                  <th>{% trans "Student" %}</th>
+                  <th>{% trans "How" %}</th>
+                  <th class="text-end">{% trans "Time" %}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in present_rows %}
+                  <tr>
+                    <td>{{ row.student.get_full_name|default:row.student.username }}</td>
+                    <td>
+                      {% if row.record.method == 'MANUAL' %}
+                        <span class="badge bg-secondary">{% trans "Manual" %}</span>
+                        {% if row.record.marked_by %}
+                          <div class="small text-muted">{% trans "by" %} {{ row.record.marked_by.get_full_name|default:row.record.marked_by.username }}</div>
+                        {% endif %}
+                        {% if row.record.reason %}
+                          <div class="small text-muted fst-italic">“{{ row.record.reason }}”</div>
+                        {% endif %}
+                      {% else %}
+                        <span class="badge bg-success">{% trans "QR scan" %}</span>
+                      {% endif %}
+                    </td>
+                    <td class="text-end fw-mono small">{{ row.record.timestamp|time:"H:i" }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <div class="empty-state__mark" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </div>
+            <h6 class="mb-1">{% trans "No one marked yet" %}</h6>
+            <p class="mb-0 small">{% trans "Records will appear here as students scan or you mark them." %}</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

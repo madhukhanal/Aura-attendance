@@ -2,19 +2,19 @@
 
 {% block content %}
 <div class="container mt-4">
-    <h2>Gerenciar Usuários</h2>
+    <h2>Manage Users</h2>
     <div class="mb-4">
-        <a href="{% url 'add_student' %}" class="btn btn-primary">Adicionar Estudante</a>
-        <a href="{% url 'add_teacher' %}" class="btn btn-secondary">Adicionar Professor</a>
+        <a href="{% url 'add_student' %}" class="btn btn-primary">Add Student</a>
+        <a href="{% url 'add_teacher' %}" class="btn btn-secondary">Add Teacher</a>
     </div>
 
-    <h4>Estudantes</h4>
+    <h4>Students</h4>
     <table class="table table-bordered mb-5">
         <thead>
             <tr>
-                <th>Nome</th>
+                <th>Name</th>
                 <th>Email</th>
-                <th>Ações</th>
+                <th>Actions</th>
             </tr>
         </thead>
         <tbody>
@@ -23,22 +23,22 @@
                 <td>{{ student.first_name }} {{ student.last_name }}</td>
                 <td>{{ student.email }}</td>
                 <td>
-                    <a href="{% url 'edit_student' student.id %}" class="btn btn-sm btn-outline-primary">Editar</a>
+                    <a href="{% url 'edit_student' student.id %}" class="btn btn-sm btn-outline-primary">Edit</a>
                 </td>
             </tr>
             {% empty %}
-            <tr><td colspan="3">Nenhum estudante encontrado.</td></tr>
+            <tr><td colspan="3">No students found.</td></tr>
             {% endfor %}
         </tbody>
     </table>
 
-    <h4>Professores</h4>
+    <h4>Teachers</h4>
     <table class="table table-bordered">
         <thead>
             <tr>
-                <th>Nome</th>
+                <th>Name</th>
                 <th>Email</th>
-                <th>Ações</th>
+                <th>Actions</th>
             </tr>
         </thead>
         <tbody>
@@ -47,11 +47,11 @@
                 <td>{{ teacher.first_name }} {{ teacher.last_name }}</td>
                 <td>{{ teacher.email }}</td>
                 <td>
-                    <a href="{% url 'edit_teacher' teacher.id %}" class="btn btn-sm btn-outline-primary">Editar</a>
+                    <a href="{% url 'edit_teacher' teacher.id %}" class="btn btn-sm btn-outline-primary">Edit</a>
                 </td>
             </tr>
             {% empty %}
-            <tr><td colspan="3">Nenhum professor encontrado.</td></tr>
+            <tr><td colspan="3">No teachers found.</td></tr>
             {% endfor %}
         </tbody>
     </table>

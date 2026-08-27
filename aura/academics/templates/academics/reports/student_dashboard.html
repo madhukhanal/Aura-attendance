@@ -1,67 +1,145 @@
 {% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "My attendance" %} — AURA{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
-    <h2>Meu Desempenho (Aluno)</h2>
-    <div class="row mt-4">
-        <div class="col-md-4">
-            <div class="card text-center p-4">
-                <h3 class="display-4">{{ summary.overall_percentage|floatformat:1 }}%</h3>
-                <p class="text-muted">Presença Geral</p>
-                {% if summary.is_at_risk %}
-                <span class="badge bg-danger">Em Risco de Reprovação</span>
-                {% else %}
-                <span class="badge bg-success">Regular</span>
-                {% endif %}
-            </div>
-        </div>
-        <div class="col-md-8">
-            <div class="card p-4">
-                <h4>Estatísticas</h4>
-                <ul class="list-group list-group-flush">
-                    <li class="list-group-item d-flex justify-content-between align-items-center">
-                        Total de Aulas
-                        <span class="badge bg-primary rounded-pill">{{ summary.total_eligible }}</span>
-                    </li>
-                    <li class="list-group-item d-flex justify-content-between align-items-center">
-                        Presenças
-                        <span class="badge bg-success rounded-pill">{{ summary.total_present }}</span>
-                    </li>
-                    <li class="list-group-item d-flex justify-content-between align-items-center">
-                        Faltas
-                        <span class="badge bg-danger rounded-pill">{{ summary.total_eligible|add:"-"|add:summary.total_present }}</span>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </div>
+<div class="page-head">
+  <span class="eyebrow">{% trans "Student" %}</span>
+  <h1 class="h3 mb-1">{% trans "My attendance" %}</h1>
+  <p class="lead mb-0">{% trans "Your overall standing and a per-subject breakdown." %}</p>
+</div>
 
-    <h4 class="mt-5">Histórico Recente</h4>
-    <table class="table table-striped mt-3">
-        <thead>
+<!-- KPIs -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="card stat h-100">
+      <span class="stat__label">{% trans "Overall" %}</span>
+      <span class="stat__value {% if summary.percentage < 75 %}stat__value--brand{% endif %}">{{ summary.percentage|floatformat:0 }}%</span>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat h-100">
+      <span class="stat__label">{% trans "Present" %}</span>
+      <span class="stat__value">{{ summary.total_present }}</span>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat h-100">
+      <span class="stat__label">{% trans "Absent" %}</span>
+      <span class="stat__value">{{ summary.total_absent }}</span>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat h-100">
+      <span class="stat__label">{% trans "Standing" %}</span>
+      <span class="mt-2">
+        {% if summary.percentage < 75 %}
+          <span class="pill pill--risk">{% trans "At risk" %}</span>
+        {% else %}
+          <span class="pill pill--good">{% trans "Good" %}</span>
+        {% endif %}
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- Per-subject breakdown -->
+<div class="card mb-4">
+  <div class="card-header">{% trans "By subject" %}</div>
+  <div class="card-body p-0">
+    {% if subject_breakdown %}
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+          <thead>
             <tr>
-                <th>Data</th>
-                <th>Disciplina</th>
-                <th>Status</th>
-                <th>Distância (m)</th>
+              <th>{% trans "Subject" %}</th>
+              <th class="text-center">{% trans "Present" %}</th>
+              <th class="text-center">{% trans "Eligible" %}</th>
+              <th style="min-width:160px">{% trans "Attendance" %}</th>
+              <th>{% trans "Status" %}</th>
             </tr>
-        </thead>
-        <tbody>
-            {% for record in records %}
+          </thead>
+          <tbody>
+            {% for row in subject_breakdown %}
             <tr>
-                <td>{{ record.session.date }}</td>
-                <td>{{ record.session.routine.subject.name }}</td>
-                <td>
-                    <span class="badge bg-success">PRESENTE</span>
-                </td>
-                <td>{{ record.distance_meters|default:"-"|floatformat:1 }}</td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="4" class="text-center">Nenhum registro encontrado.</td>
+              <td>
+                <div class="fw-semibold">{{ row.subject.name }}</div>
+                <div class="text-muted small fw-mono">{{ row.subject.code }}</div>
+              </td>
+              <td class="text-center">{{ row.total_present }}</td>
+              <td class="text-center">{{ row.total_eligible }}</td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="progress flex-grow-1">
+                    <div class="progress-bar {% if row.status == 'risk' %}bg-danger{% elif row.status == 'warning' %}bg-warning{% else %}bg-success{% endif %}"
+                         role="progressbar" style="width: {{ row.percentage }}%"
+                         aria-valuenow="{{ row.percentage }}" aria-valuemin="0" aria-valuemax="100"></div>
+                  </div>
+                  <span class="fw-mono small">{{ row.percentage|floatformat:0 }}%</span>
+                </div>
+              </td>
+              <td>
+                {% if row.status == 'risk' %}<span class="pill pill--risk">{% trans "At risk" %}</span>
+                {% elif row.status == 'warning' %}<span class="pill pill--warn">{% trans "Watch" %}</span>
+                {% else %}<span class="pill pill--good">{% trans "Good" %}</span>{% endif %}
+              </td>
             </tr>
             {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-state__mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg>
+        </div>
+        <h5>{% trans "No subject data yet" %}</h5>
+        <p class="mb-0">{% trans "Your subjects appear here once sessions have been held." %}</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Full history -->
+<div class="card">
+  <div class="card-header">{% trans "Attendance history" %}</div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 align-middle">
+        <thead>
+          <tr>
+            <th>{% trans "Date" %}</th>
+            <th>{% trans "Subject" %}</th>
+            <th>{% trans "Teacher" %}</th>
+            <th>{% trans "Status" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for record in records %}
+          <tr>
+            <td class="fw-mono small">{{ record.session.date|date:"M j, Y" }} · {{ record.timestamp|time:"H:i" }}</td>
+            <td>
+              <span class="fw-semibold">{{ record.session.routine.subject.code }}</span>
+              <span class="text-muted small d-block">{{ record.session.routine.teaching_group.name }}</span>
+            </td>
+            <td>{{ record.session.teacher.get_full_name|default:record.session.teacher.username }}</td>
+            <td>
+              {% if record.status == 'PRESENT' %}<span class="pill pill--good">{% trans "Present" %}</span>
+              {% else %}<span class="pill pill--risk">{{ record.status }}</span>{% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4">
+            <div class="empty-state">
+              <h5>{% trans "No records yet" %}</h5>
+              <p class="mb-0">{% trans "Check in to a session and it will show up here." %}</p>
+            </div>
+          </td></tr>
+          {% endfor %}
         </tbody>
-    </table>
+      </table>
+    </div>
+  </div>
 </div>
 {% endblock %}

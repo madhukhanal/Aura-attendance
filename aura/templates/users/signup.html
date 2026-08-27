@@ -1,72 +1,107 @@
 {% extends "base.html" %}
+{% load static i18n %}
 
-{% block title %}Criar conta — AURA{% endblock %}
+{% block title %}{% trans "Create account" %} — Techspire College{% endblock %}
 
 {% block content %}
+<div class="auth-wrap">
   <div class="row justify-content-center">
-    <div class="col-md-8 col-lg-7">
-      <div class="card shadow-sm">
-        <div class="card-body p-4">
-          <h1 class="h4 mb-3">Criar conta</h1>
+    <div class="col-md-9 col-lg-7">
+      <div class="card auth-card">
+        <div class="card-body">
+          <div class="auth-brand">
+            <img src="{% static 'img/logo.png' %}" alt="{% trans 'Techspire College' %}" class="auth-logo"
+                 onerror="this.style.display='none'; document.getElementById('authWordmark').style.display='block';">
+            <span id="authWordmark" style="display:none;">
+              <svg class="brand-crest" viewBox="0 0 40 44" role="img" aria-label="{% trans 'Techspire College' %}" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="auraCrestAuth2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B8203A"/><stop offset="1" stop-color="#8E1830"/></linearGradient></defs>
+                <path d="M20 2 L36.5 6.5 V20.5 C36.5 31 28.8 38.4 20 42 C11.2 38.4 3.5 31 3.5 20.5 V6.5 Z" fill="url(#auraCrestAuth2)"/>
+                <path d="M20 6 L32.8 9.4 V20.4 C32.8 29 26.5 34.9 20 37.6 C13.5 34.9 7.2 29 7.2 20.4 V9.4 Z" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1"/>
+                <path d="M12.8 16 H27.2 M20 16 V30.5" fill="none" stroke="#ffffff" stroke-width="3.1" stroke-linecap="round"/>
+              </svg>
+              <span class="brand-mark__logo">Techspire</span>
+              <div class="eyebrow mt-2">{% trans "Create your account" %}</div>
+            </span>
+          </div>
 
-          <form method="post">
+          {% if form.non_field_errors %}
+            <div class="alert alert-error" role="alert">{{ form.non_field_errors }}</div>
+          {% endif %}
+
+          <form method="post" id="signupForm" novalidate>
             {% csrf_token %}
-            {{ form.non_field_errors }}
 
             <div class="row">
               <div class="col-md-6 mb-3">
-                <label class="form-label" for="{{ form.first_name.id_for_label }}">Nome</label>
+                <label class="form-label" for="{{ form.first_name.id_for_label }}">{% trans "First name" %}</label>
                 {{ form.first_name }}
-                <div class="text-danger small">{{ form.first_name.errors }}</div>
+                {% for e in form.first_name.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
               </div>
               <div class="col-md-6 mb-3">
-                <label class="form-label" for="{{ form.last_name.id_for_label }}">Sobrenome</label>
+                <label class="form-label" for="{{ form.last_name.id_for_label }}">{% trans "Last name" %}</label>
                 {{ form.last_name }}
-                <div class="text-danger small">{{ form.last_name.errors }}</div>
+                {% for e in form.last_name.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
               </div>
             </div>
 
             <div class="row">
               <div class="col-md-6 mb-3">
-                <label class="form-label" for="{{ form.username.id_for_label }}">Usuário</label>
+                <label class="form-label" for="{{ form.username.id_for_label }}">{% trans "Username" %}</label>
                 {{ form.username }}
-                <div class="text-danger small">{{ form.username.errors }}</div>
+                {% for e in form.username.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
               </div>
               <div class="col-md-6 mb-3">
-                <label class="form-label" for="{{ form.email.id_for_label }}">Email</label>
+                <label class="form-label" for="{{ form.email.id_for_label }}">{% trans "Email" %}</label>
                 {{ form.email }}
-                <div class="text-danger small">{{ form.email.errors }}</div>
+                {% for e in form.email.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
               </div>
             </div>
 
             <div class="mb-3">
-              <label class="form-label" for="{{ form.role.id_for_label }}">Tipo de conta</label>
+              <label class="form-label" for="{{ form.role.id_for_label }}">{% trans "Account type" %}</label>
               {{ form.role }}
-              <div class="text-danger small">{{ form.role.errors }}</div>
+              {% for e in form.role.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
             </div>
 
             <div class="row">
               <div class="col-md-6 mb-3">
-                <label class="form-label" for="{{ form.password1.id_for_label }}">Senha</label>
+                <label class="form-label" for="{{ form.password1.id_for_label }}">{% trans "Password" %}</label>
                 {{ form.password1 }}
-                <div class="text-danger small">{{ form.password1.errors }}</div>
+                {% for e in form.password1.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
               </div>
               <div class="col-md-6 mb-3">
-                <label class="form-label" for="{{ form.password2.id_for_label }}">Confirmar senha</label>
+                <label class="form-label" for="{{ form.password2.id_for_label }}">{% trans "Confirm password" %}</label>
                 {{ form.password2 }}
-                <div class="text-danger small">{{ form.password2.errors }}</div>
+                {% for e in form.password2.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
               </div>
             </div>
 
-            <button class="btn btn-dark w-100" type="submit">Criar conta</button>
+            <button class="btn btn-primary w-100" type="submit" id="signupSubmit">
+              <span class="btn-spinner" aria-hidden="true"></span>
+              <span class="btn-label">{% trans "Create account" %}</span>
+            </button>
           </form>
 
-          <div class="mt-3 small">
-            Já tem conta? <a href="{% url 'login' %}">Entrar</a>
-          </div>
+          <p class="text-center text-muted small mt-3 mb-0">
+            {% trans "Already have an account?" %} <a href="{% url 'login' %}">{% trans "Log in" %}</a>
+          </p>
         </div>
       </div>
     </div>
   </div>
-{% endblock %}
+</div>
 
+<script>
+  (function () {
+    var form = document.getElementById('signupForm');
+    var btn = document.getElementById('signupSubmit');
+    if (!form || !btn) return;
+    form.addEventListener('submit', function () {
+      btn.classList.add('is-loading');
+      btn.setAttribute('disabled', 'disabled');
+      var label = btn.querySelector('.btn-label');
+      if (label) label.textContent = '{% trans "Creating…" %}';
+    });
+  })();
+</script>
+{% endblock %}

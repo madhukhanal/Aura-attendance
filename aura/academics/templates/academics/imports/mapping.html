@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
-{% block title %}Mapear Colunas - Importação{% endblock %}
+{% block title %}Map Columns - Import{% endblock %}
 {% block content %}
 <div class="container mt-4">
-    <h2>Mapear Colunas</h2>
-    <p class="text-muted">Importação: <strong>{{ job.get_import_type_display }}</strong></p>
-    <p>Indique qual coluna do seu arquivo corresponde aos campos obrigatórios do sistema.</p>
+    <h2>Map Columns</h2>
+    <p class="text-muted">Import: <strong>{{ job.get_import_type_display }}</strong></p>
+    <p>Indicate which column in your file corresponds to the required system fields.</p>
 
     <div class="card p-4 mx-auto mt-4" style="max-width: 800px;">
         <form method="POST">
@@ -12,8 +12,8 @@
             <table class="table align-middle">
                 <thead>
                     <tr>
-                        <th>Campo do Sistema (Obrigatório)</th>
-                        <th>Coluna Correspondente no CSV</th>
+                        <th>System Field (Required)</th>
+                        <th>Corresponding Column in File</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -22,7 +22,7 @@
                         <td><code>{{ field }}</code></td>
                         <td>
                             <select name="{{ field }}" class="form-select" required>
-                                <option value="">-- Selecione a coluna --</option>
+                                <option value="">-- Select the column --</option>
                                 {% for header in headers %}
                                     <option value="{{ header }}">{{ header }}</option>
                                 {% endfor %}
@@ -32,10 +32,10 @@
                     {% endfor %}
                 </tbody>
             </table>
-            
+
             <div class="d-flex justify-content-between mt-4">
-                <a href="{% url 'upload_import' %}" class="btn btn-outline-secondary">Cancelar</a>
-                <button type="submit" class="btn btn-primary">Próxima Etapa: Pré-visualizar Importação</button>
+                <a href="{% url 'upload_import' %}" class="btn btn-outline-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">Next Step: Preview Import</button>
             </div>
         </form>
     </div>

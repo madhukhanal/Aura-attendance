@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{{ title }} — AURA{% endblock %}
+
+{% block content %}
+<div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
+  <div>
+    <span class="eyebrow">{% trans "Management" %}</span>
+    <h1 class="h3 mb-1">{{ title }}</h1>
+    {% if subtitle %}<p class="lead mb-0">{{ subtitle }}</p>{% endif %}
+  </div>
+  {% if create_url %}
+    <a href="{{ create_url }}" class="btn btn-primary">+ {{ create_label|default:_("New") }}</a>
+  {% endif %}
+</div>
+
+<div class="card">
+  {% if rows %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            {% for h in headers %}<th scope="col">{{ h }}</th>{% endfor %}
+            {% if show_actions %}<th scope="col" class="text-end">{% trans "Actions" %}</th>{% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              {% for cell in row.cells %}<td>{{ cell }}</td>{% endfor %}
+              {% if show_actions %}
+                <td class="text-end text-nowrap">
+                  {% if row.edit_url %}
+                    <a href="{{ row.edit_url }}" class="btn btn-sm btn-outline-secondary">{% trans "Edit" %}</a>
+                  {% endif %}
+                  {% if row.delete_url %}
+                    <a href="{{ row.delete_url }}" class="btn btn-sm btn-outline-primary">{{ row.delete_label|default:_("Delete") }}</a>
+                  {% endif %}
+                </td>
+              {% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="card-body">
+      <div class="empty-state">
+        <div class="empty-state__mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        </div>
+        <h5>{{ empty_title }}</h5>
+        <p class="mb-3">{{ empty_text }}</p>
+        {% if create_url %}<a href="{{ create_url }}" class="btn btn-primary btn-sm">+ {{ create_label|default:_("New") }}</a>{% endif %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

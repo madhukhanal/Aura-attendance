@@ -1,101 +1,332 @@
 {% extends 'base.html' %}
-{% block title %}Sessão de Presença Ativa{% endblock %}
-{% block content %}
-<div class="container mt-4 text-center">
-    <h2>Sessão: {{ session.routine.teaching_group.name }}</h2>
-    <h5 class="text-muted">Aponte a câmera do aplicativo para registrar presença.</h5>
-    
-    <div class="my-4">
-        <canvas id="qrCanvas"></canvas>
-    </div>
-    
-    <div class="progress mb-4" style="height: 10px; max-width: 300px; margin: 0 auto;">
-        <div id="qrProgress" class="progress-bar progress-bar-striped progress-bar-animated bg-info" role="progressbar" style="width: 100%"></div>
-    </div>
-    
-    <div class="row mt-5 text-start">
-        <div class="col-md-6 offset-md-3">
-            <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0">Alunos Presentes</h5>
-                    <span class="badge bg-success rounded-pill" id="presentCount">0</span>
-                </div>
-                <ul class="list-group list-group-flush" id="presentList">
-                    <!-- Loaded via JS -->
-                </ul>
-                <div class="card-footer text-muted" id="absentCount">
-                    Ausentes: Calculando...
-                </div>
-            </div>
-        </div>
-    </div>
+{% load i18n %}
+{% block title %}{% trans "Live session" %} — {{ session.routine.subject.name }}{% endblock %}
 
-    <form action="{% url 'end_session' session.id %}" method="POST" class="mt-4">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-danger btn-lg">Encerrar Chamada</button>
-    </form>
+{% block content %}
+{# CSRF token holder for the inline status-toggle fetch calls. #}
+<form id="csrfHolder" class="d-none">{% csrf_token %}</form>
+
+<div class="page-head d-flex flex-wrap justify-content-between align-items-start gap-3">
+  <div>
+    <span class="eyebrow">{% trans "Live attendance session" %}</span>
+    <h1 class="h3 mb-1">
+      {{ session.routine.subject.name }}
+      <span class="text-muted fw-mono fs-6">{{ session.routine.subject.code }}</span>
+    </h1>
+    <p class="lead mb-2">
+      <span class="badge rounded-pill text-bg-light border">{{ routine.class_type }}</span>
+      {% trans "Started" %} <span class="fw-mono">{{ start_local|time:"H:i" }}</span> ·
+      {% trans "ends" %} <span class="fw-mono">{{ session.scheduled_end|time:"H:i" }}</span>
+    </p>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <span class="pill pill--good">● {% trans "Live" %}</span>
+      <span class="pill" id="endCountdown" title="{% trans 'Time until scheduled end' %}">—</span>
+      {% for section in sections %}
+        <span class="badge rounded-pill text-bg-secondary">{{ section.name }}</span>
+      {% endfor %}
+    </div>
+  </div>
+  <form id="endForm" action="{{ end_url }}" method="POST">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-outline-secondary">{% trans "End session" %}</button>
+  </form>
 </div>
 
-<!-- QR Code Library -->
-<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+{# Present / Late / Absent summary (§11). #}
+<div class="row g-3 mb-4">
+  <div class="col-4">
+    <div class="card h-100"><div class="card-body text-center py-3">
+      <div class="h3 mb-0" id="presentCount">{{ summary.present }}</div>
+      <div class="text-muted small text-uppercase">{% trans "Present" %}</div>
+    </div></div>
+  </div>
+  <div class="col-4">
+    <div class="card h-100"><div class="card-body text-center py-3">
+      <div class="h3 mb-0 text-warning" id="lateCount">{{ summary.late }}</div>
+      <div class="text-muted small text-uppercase">{% trans "Late" %}</div>
+    </div></div>
+  </div>
+  <div class="col-4">
+    <div class="card h-100"><div class="card-body text-center py-3">
+      <div class="h3 mb-0 text-muted" id="absentCount">{{ summary.absent }}</div>
+      <div class="text-muted small text-uppercase">{% trans "Absent" %}</div>
+    </div></div>
+  </div>
+</div>
 
+<div class="qr-stage">
+  <!-- QR instrument -->
+  <div class="qr-panel">
+    <span class="eyebrow">{% trans "Scan to check in" %}</span>
+    <div class="qr-frame">
+      <span class="qr-frame__bl"></span><span class="qr-frame__br"></span>
+      <img id="qrImage" alt="{% trans 'Attendance QR code' %}" style="image-rendering:pixelated;">
+      <div id="qrError" class="empty-state d-none">
+        <h5>{% trans "QR unavailable" %}</h5>
+        <p class="mb-0" id="qrErrorMsg">{% trans "The session may have ended." %}</p>
+      </div>
+    </div>
+    <div class="countdown">
+      <svg class="countdown-ring" viewBox="0 0 46 46" aria-hidden="true">
+        <circle class="countdown-ring__track" cx="23" cy="23" r="20" fill="none" stroke-width="4"/>
+        <circle class="countdown-ring__value" id="ringValue" cx="23" cy="23" r="20" fill="none" stroke-width="4"
+                stroke-dasharray="125.66" stroke-dashoffset="0"/>
+      </svg>
+      <span class="countdown__label">
+        <span class="countdown__num" id="countdownNum">–</span> {% trans "s" %}<br>{% trans "until refresh" %}
+      </span>
+    </div>
+    <p class="text-muted small mt-2 mb-0">{% trans "The code rotates automatically. Keep this screen visible." %}</p>
+  </div>
+
+  <!-- Live roster -->
+  <div class="card">
+    <div class="card-body">
+      <div class="roster-head mb-2 d-flex justify-content-between align-items-center">
+        <div>
+          <span class="eyebrow">{% trans "Checked in" %}</span>
+          <div><span class="present-count" id="attendedCount">{{ summary.attended }}</span><span class="present-count__total" id="attendedTotal"> / {{ summary.total }}</span></div>
+        </div>
+        <span class="text-muted small">{% trans "Tap a name to mark it late or present." %}</span>
+      </div>
+      <div class="roster" id="presentList" aria-live="polite">
+        <div class="empty-state" id="rosterEmpty">
+          <div class="empty-state__mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          </div>
+          <h5>{% trans "Waiting for students" %}</h5>
+          <p class="mb-0">{% trans "Names appear here the moment they check in." %}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Nav-away guard modal (§5) -->
+<div class="modal fade" id="leaveGuard" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{% trans "Session still active" %}</h5>
+      </div>
+      <div class="modal-body">
+        <p class="mb-0">{% trans "Attendance session is still active. End the session before leaving?" %}</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" id="guardContinue" data-bs-dismiss="modal">{% trans "Continue Session" %}</button>
+        <button type="button" class="btn btn-primary" id="guardEnd">{% trans "End Session" %}</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
 <script>
-    const sessionId = {{ session.id }};
-    const refreshInterval = {{ qr_refresh_interval }}; // in milliseconds
-    const qrCanvas = document.getElementById('qrCanvas');
-    const presentList = document.getElementById('presentList');
-    let progressInterval;
-    
-    function updateQRCode() {
-        fetch(`/academics/api/session/${sessionId}/qr/`)
-            .then(response => response.json())
-            .then(data => {
-                if (data.payload) {
-                    QRCode.toCanvas(qrCanvas, data.payload, { width: 300 }, function(error) {
-                        if (error) console.error(error);
-                    });
-                    resetProgressBar();
-                } else {
-                    console.error("Error generating QR:", data.error);
-                }
-            });
+  const sessionId = {{ session.id }};
+  const refreshInterval = {{ qr_refresh_interval|default:15000 }};  // ms
+  const totalSeconds = refreshInterval / 1000;
+  const RING_C = 125.66;
+  const STATUS_URL = "{{ status_url }}";
+  const QR_URL = "{{ qr_url }}";
+  const SET_STATUS_URL = "{{ set_status_url }}";
+  const REPORT_URL = "{{ report_url }}";
+  const SESSION_END = new Date("{{ session_end_iso|escapejs }}");
+  const csrfToken = document.querySelector('#csrfHolder [name=csrfmiddlewaretoken]').value;
+
+  const qrImage = document.getElementById('qrImage');
+  const qrError = document.getElementById('qrError');
+  const qrErrorMsg = document.getElementById('qrErrorMsg');
+  const ringValue = document.getElementById('ringValue');
+  const countdownNum = document.getElementById('countdownNum');
+  const presentList = document.getElementById('presentList');
+  const rosterEmpty = document.getElementById('rosterEmpty');
+  const endCountdown = document.getElementById('endCountdown');
+
+  let remaining = totalSeconds;
+  let sessionActive = true;
+  let leavingIntentionally = false;
+
+  const L = {
+    present: "{% trans 'Present' %}",
+    late: "{% trans 'Late' %}",
+    markLate: "{% trans 'Mark late' %}",
+    markPresent: "{% trans 'Mark present' %}",
+  };
+
+  function resetCountdown() {
+    remaining = totalSeconds;
+    ringValue.style.strokeDashoffset = 0;
+    countdownNum.textContent = Math.ceil(remaining);
+  }
+  function tickCountdown() {
+    remaining = Math.max(0, remaining - 0.1);
+    const frac = remaining / totalSeconds;
+    ringValue.style.strokeDashoffset = (RING_C * (1 - frac)).toFixed(2);
+    countdownNum.textContent = Math.ceil(remaining);
+  }
+
+  function tickEndCountdown() {
+    const ms = SESSION_END - new Date();
+    if (ms <= 0) {
+      endCountdown.textContent = "{% trans 'Ending…' %}";
+      return;
     }
+    const mins = Math.floor(ms / 60000);
+    const secs = Math.floor((ms % 60000) / 1000);
+    endCountdown.textContent = "{% trans 'Ends in' %} " + mins + "m " + String(secs).padStart(2, '0') + "s";
+  }
 
-    function resetProgressBar() {
-        clearInterval(progressInterval);
-        const bar = document.getElementById('qrProgress');
-        let width = 100;
-        const step = 100 / (refreshInterval / 100); 
-        
-        progressInterval = setInterval(() => {
-            width -= step;
-            bar.style.width = Math.max(0, width) + '%';
-        }, 100);
+  function goToReport() {
+    // The session has ended (manually, or auto-expired at its scheduled end).
+    sessionActive = false;
+    leavingIntentionally = true;
+    window.location = REPORT_URL;
+  }
+
+  function updateQRCode() {
+    if (!sessionActive) return;
+    fetch(QR_URL)
+      .then(r => {
+        if (r.status === 409) { goToReport(); return null; }
+        return r.json();
+      })
+      .then(data => {
+        if (!data) return;
+        if (data.expired) { goToReport(); return; }
+        if (data.image) {
+          qrImage.src = data.image;
+          qrImage.classList.remove('d-none');
+          qrError.classList.add('d-none');
+          resetCountdown();
+        } else {
+          qrImage.classList.add('d-none');
+          qrError.classList.remove('d-none');
+          if (data.error) qrErrorMsg.textContent = data.error;
+        }
+      })
+      .catch(() => {
+        qrImage.classList.add('d-none');
+        qrError.classList.remove('d-none');
+      });
+  }
+
+  function setStatus(studentId, newStatus, btn) {
+    btn.disabled = true;
+    const body = new URLSearchParams({ student_id: studentId, status: newStatus });
+    fetch(SET_STATUS_URL, {
+      method: 'POST',
+      headers: {
+        'X-CSRFToken': csrfToken,
+        'X-Requested-With': 'XMLHttpRequest',
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: body.toString(),
+    })
+      .then(r => r.json())
+      .then(() => { fetchStatus(); })
+      .catch(() => { btn.disabled = false; });
+  }
+
+  function makeRow(s) {
+    const isLate = s.status === 'LATE';
+    const row = document.createElement('div');
+    row.className = 'roster__row d-flex align-items-center justify-content-between gap-2';
+
+    const left = document.createElement('div');
+    left.className = 'd-flex align-items-center gap-2';
+    const dot = document.createElement('span');
+    dot.className = 'roster__dot';
+    const name = document.createElement('span');
+    name.className = 'roster__name';
+    name.textContent = s.roll ? (s.name + '  ·  ' + s.roll) : s.name;
+    const badge = document.createElement('span');
+    badge.className = isLate ? 'badge text-bg-warning' : 'badge text-bg-success';
+    badge.textContent = isLate ? L.late : L.present;
+    left.appendChild(dot); left.appendChild(name); left.appendChild(badge);
+
+    const right = document.createElement('div');
+    right.className = 'd-flex align-items-center gap-2';
+    const time = document.createElement('span');
+    time.className = 'roster__time';
+    time.textContent = s.time;
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'btn btn-sm btn-outline-secondary';
+    toggle.textContent = isLate ? L.markPresent : L.markLate;
+    toggle.addEventListener('click', () => setStatus(s.id, isLate ? 'PRESENT' : 'LATE', toggle));
+    right.appendChild(time); right.appendChild(toggle);
+
+    row.appendChild(left); row.appendChild(right);
+    return row;
+  }
+
+  function fetchStatus() {
+    fetch(STATUS_URL)
+      .then(r => r.json())
+      .then(data => {
+        if (data.is_active === false) { goToReport(); return; }
+
+        document.getElementById('presentCount').textContent = data.present_count ?? 0;
+        document.getElementById('lateCount').textContent = data.late_count ?? 0;
+        document.getElementById('absentCount').textContent = data.absent_count ?? 0;
+        document.getElementById('attendedCount').textContent = data.attended_count ?? 0;
+        document.getElementById('attendedTotal').textContent = ' / ' + (data.total ?? 0);
+
+        const students = data.students || [];
+        presentList.querySelectorAll('.roster__row').forEach(el => el.remove());
+        if (students.length === 0) {
+          rosterEmpty.classList.remove('d-none');
+        } else {
+          rosterEmpty.classList.add('d-none');
+          students.forEach(s => presentList.appendChild(makeRow(s)));
+        }
+      })
+      .catch(() => {});
+  }
+
+  // --- Nav-away guard (§5) ------------------------------------------------
+  // Leaving does NOT end the session (the server stays authoritative); it only
+  // warns, so the teacher can't silently abandon a live class.
+  const endForm = document.getElementById('endForm');
+  endForm.addEventListener('submit', () => { leavingIntentionally = true; });
+
+  let pendingHref = null;
+  const guardModalEl = document.getElementById('leaveGuard');
+  const guardModal = new bootstrap.Modal(guardModalEl);
+
+  document.querySelectorAll('.navbar a[href]').forEach(link => {
+    link.addEventListener('click', (e) => {
+      if (!sessionActive) return;
+      const href = link.getAttribute('href');
+      if (!href || href.startsWith('#') || link.target === '_blank') return;
+      e.preventDefault();
+      pendingHref = href;
+      guardModal.show();
+    });
+  });
+  document.getElementById('guardContinue').addEventListener('click', () => { pendingHref = null; });
+  document.getElementById('guardEnd').addEventListener('click', () => {
+    leavingIntentionally = true;
+    endForm.submit();  // ends server-side, then redirects to the report (§6)
+  });
+
+  window.addEventListener('beforeunload', (e) => {
+    if (sessionActive && !leavingIntentionally) {
+      e.preventDefault();
+      e.returnValue = '';
+      return '';
     }
+  });
 
-    function fetchStatus() {
-        fetch(`/academics/api/session/${sessionId}/status/`)
-            .then(response => response.json())
-            .then(data => {
-                presentList.innerHTML = '';
-                document.getElementById('presentCount').innerText = data.present.length;
-                document.getElementById('absentCount').innerText = `Ausentes: ${data.absent_count}`;
-                
-                data.present.forEach(student => {
-                    const li = document.createElement('li');
-                    li.className = 'list-group-item d-flex justify-content-between align-items-center';
-                    li.innerHTML = `${student.name} <span class="badge bg-light text-dark">${student.time}</span>`;
-                    presentList.appendChild(li);
-                });
-            });
-    }
+  updateQRCode();
+  fetchStatus();
+  resetCountdown();
+  tickEndCountdown();
 
-    // Initial load
-    updateQRCode();
-    fetchStatus();
-
-    // Polling intervals
-    setInterval(updateQRCode, refreshInterval);
-    setInterval(fetchStatus, 3000); // Check for new students every 3s
+  setInterval(updateQRCode, refreshInterval);
+  setInterval(fetchStatus, 3000);
+  setInterval(tickCountdown, 100);
+  setInterval(tickEndCountdown, 1000);
 </script>
 {% endblock %}

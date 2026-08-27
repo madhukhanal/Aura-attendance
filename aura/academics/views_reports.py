@@ -2,6 +2,7 @@ import csv
 from django.shortcuts import render
 from django.http import HttpResponseForbidden, HttpResponse
 from django.contrib.auth.decorators import login_required
+from django.utils.translation import gettext_lazy as _
 
 from academics.report_service import get_at_risk_students
 
@@ -13,14 +14,108 @@ def _is_admin(user):
 @login_required
 def admin_dashboard(request):
     if not _is_admin(request.user):
-        return HttpResponseForbidden("Acesso restrito a administradores.")
-        
+        return HttpResponseForbidden(_("Access restricted to administrators."))
+
     threshold = int(request.GET.get('threshold', 75))
     at_risk = get_at_risk_students(threshold)
-    
+
+    from django.contrib.auth import get_user_model
+    from academics.models import Section, AttendanceSession
+    UserModel = get_user_model()
+
+    stats = {
+        "students": UserModel.objects.filter(role=UserModel.Role.ALUNO, is_active=True).count(),
+        "teachers": UserModel.objects.filter(role=UserModel.Role.PROFESSOR, is_active=True).count(),
+        "sections": Section.objects.count(),
+        "active_sessions": AttendanceSession.objects.filter(is_active=True).count(),
+        "at_risk": len(at_risk),
+    }
+
     return render(request, "academics/reports/admin_dashboard.html", {
         "at_risk_students": at_risk,
-        "threshold": threshold
+        "threshold": threshold,
+        "stats": stats,
+    })
+
+
+@login_required
+def admin_section_report(request):
+    """Section-wise attendance report with an all-students / single-student view (§14).
+
+    Admin-only. The admin first picks a Section; by default they see every
+    active student in that section with their attendance percentage ("all
+    students"). They may then narrow to one student to see that student's
+    per-subject breakdown. Selecting a student who is not in the chosen section
+    is ignored (falls back to the roster) so a hand-edited URL can't leak an
+    unrelated student's report through this screen.
+    """
+    if not _is_admin(request.user):
+        return HttpResponseForbidden(_("Access restricted to administrators."))
+
+    from django.contrib.auth import get_user_model
+    from academics.models import Section
+    from academics.report_service import (
+        get_section_attendance, get_student_attendance_summary, get_student_subject_breakdown,
+    )
+    UserModel = get_user_model()
+
+    try:
+        threshold = int(request.GET.get('threshold', 75))
+    except (ValueError, TypeError):
+        threshold = 75
+
+    sections = Section.objects.all().order_by('name')
+
+    selected_section = None
+    section_students = []
+    section_rows = []
+    section_stats = None
+    selected_student = None
+    student_summary = None
+    student_breakdown = None
+
+    section_id = request.GET.get('section')
+    student_id = request.GET.get('student')
+
+    if section_id:
+        selected_section = sections.filter(id=section_id).first()
+
+    if selected_section:
+        # Active roster of this section — also feeds the student picker.
+        section_students = sorted(
+            [m.student for m in selected_section.memberships.filter(is_active=True).select_related('student')],
+            key=lambda s: (s.get_full_name() or s.username or '').lower()
+        )
+
+        if student_id and student_id not in ('', 'all'):
+            candidate = UserModel.objects.filter(id=student_id).first()
+            # Only honour the selection if the student really is in this section.
+            if candidate and any(s.id == candidate.id for s in section_students):
+                selected_student = candidate
+
+        if selected_student:
+            student_summary = get_student_attendance_summary(selected_student)
+            student_breakdown = get_student_subject_breakdown(selected_student, threshold)
+        else:
+            section_rows = get_section_attendance(selected_section, threshold)
+            graded = [r for r in section_rows if r['total_eligible'] > 0]
+            avg = round(sum(r['percentage'] for r in graded) / len(graded), 2) if graded else None
+            section_stats = {
+                "students": len(section_rows),
+                "avg": avg,
+                "at_risk": sum(1 for r in graded if r['percentage'] < threshold),
+            }
+
+    return render(request, "academics/reports/section_report.html", {
+        "sections": sections,
+        "selected_section": selected_section,
+        "section_students": section_students,
+        "section_rows": section_rows,
+        "section_stats": section_stats,
+        "selected_student": selected_student,
+        "student_summary": student_summary,
+        "student_breakdown": student_breakdown,
+        "threshold": threshold,
     })
 
 
@@ -68,27 +163,63 @@ def export_risk_report(request):
 def student_dashboard(request):
     if getattr(request.user, 'role', None) != User.Role.ALUNO:
         return HttpResponseForbidden()
-        
-    from academics.report_service import get_student_attendance_summary
+
+    from academics.report_service import get_student_attendance_summary, get_student_subject_breakdown
     summary = get_student_attendance_summary(request.user)
-    
+    subject_breakdown = get_student_subject_breakdown(request.user)
+
     # Detailed history
-    records = AttendanceRecord.objects.filter(student=request.user).select_related('session__routine__subject')
-    
+    records = AttendanceRecord.objects.filter(student=request.user).select_related('session__routine__subject', 'session__routine__teaching_group', 'session__teacher').order_by('-session__date', '-timestamp')
+
     return render(request, "academics/reports/student_dashboard.html", {
         "summary": summary,
+        "subject_breakdown": subject_breakdown,
         "records": records
     })
 
 @login_required
 def teacher_dashboard(request):
+    """"My Reports" — a professor's own attendance session history (§18/§19).
+
+    This is a history of class meetings, not a timetable: one row per
+    AttendanceSession the teacher has run, newest first, each annotated with its
+    present/late/absent breakdown and attendance rate. "View Report" opens the
+    per-session report; a still-live session links to its live screen. The
+    weekly timetable lives on the dashboard, so it is intentionally not repeated
+    here.
+    """
     if getattr(request.user, 'role', None) != User.Role.PROFESSOR:
         return HttpResponseForbidden()
-        
-    routines = Routine.objects.filter(teacher=request.user).select_related('subject', 'teaching_group')
-    sessions = AttendanceSession.objects.filter(teacher=request.user).order_by('-date', '-start_time')
-    
+
+    from academics.services import expire_overdue_sessions, get_session_attendance
+
+    # Keep the lifecycle honest before we read it: close out anything this
+    # teacher left running past its scheduled end (§4), so the history shows
+    # Completed rather than a stale Live.
+    expire_overdue_sessions(teacher=request.user)
+
+    sessions = (
+        AttendanceSession.objects
+        .filter(teacher=request.user)
+        .select_related('routine__subject', 'routine__teaching_group')
+        .order_by('-start_time')[:100]
+    )
+
+    session_rows = []
+    for s in sessions:
+        summary = get_session_attendance(s)
+        session_rows.append({
+            "session": s,
+            "present": summary["present"],
+            "late": summary["late"],
+            "absent": summary["absent"],
+            "attended": summary["attended"],
+            "total": summary["total"],
+            "rate": summary["rate"],
+            "sections": list(s.routine.teaching_group.sections.all()),
+            "class_type": s.routine.class_type,
+        })
+
     return render(request, "academics/reports/teacher_dashboard.html", {
-        "routines": routines,
-        "sessions": sessions
+        "session_rows": session_rows,
     })

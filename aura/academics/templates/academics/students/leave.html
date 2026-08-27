@@ -1,0 +1,115 @@
+{% extends 'base_student.html' %}
+{% load i18n %}
+{% block title %}{% trans "Leave Request" %} — {% trans "Techspire College" %}{% endblock %}
+
+{% block content %}
+<div class="mb-4 sp-fade">
+  <div class="sp-eyebrow">{% trans "Leave" %}</div>
+  <h1 class="sp-section-title" style="font-size:1.6rem;">{% trans "Request leave" %}</h1>
+  <p class="text-muted mb-0">{% trans "Submit a leave request to the college administration. Submitting a request does not change your attendance record." %}</p>
+</div>
+
+<div class="row g-4">
+  {# ---- Submission form ---- #}
+  <div class="col-lg-7">
+    <div class="sp-card sp-fade">
+      <form method="post" enctype="multipart/form-data" novalidate id="leaveForm">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label" for="{{ form.reason_type.id_for_label }}">{{ form.reason_type.label }}</label>
+            {{ form.reason_type }}
+            {% if form.reason_type.errors %}<div class="text-danger small mt-1">{{ form.reason_type.errors|striptags }}</div>{% endif %}
+          </div>
+
+          <div class="col-12">
+            <label class="form-label" for="{{ form.subject.id_for_label }}">{% trans "Applies to" %}</label>
+            {{ form.subject }}
+            <div class="form-text">{% trans "Leave as “All Subjects”, or choose one specific subject." %}</div>
+            {% if form.subject.errors %}<div class="text-danger small mt-1">{{ form.subject.errors|striptags }}</div>{% endif %}
+          </div>
+
+          <div class="col-sm-4">
+            <label class="form-label" for="{{ form.start_date.id_for_label }}">{% trans "Start date" %}</label>
+            {{ form.start_date }}
+            {% if form.start_date.errors %}<div class="text-danger small mt-1">{{ form.start_date.errors|striptags }}</div>{% endif %}
+          </div>
+          <div class="col-sm-4">
+            <label class="form-label" for="{{ form.end_date.id_for_label }}">{% trans "End date" %}</label>
+            {{ form.end_date }}
+            {% if form.end_date.errors %}<div class="text-danger small mt-1">{{ form.end_date.errors|striptags }}</div>{% endif %}
+          </div>
+          <div class="col-sm-4">
+            <label class="form-label" for="{{ form.num_days.id_for_label }}">{{ form.num_days.label }}</label>
+            {{ form.num_days }}
+            {% if form.num_days.errors %}<div class="text-danger small mt-1">{{ form.num_days.errors|striptags }}</div>{% endif %}
+          </div>
+
+          <div class="col-12">
+            <label class="form-label" for="{{ form.description.id_for_label }}">{% trans "Description" %}</label>
+            {{ form.description }}
+            {% if form.description.errors %}<div class="text-danger small mt-1">{{ form.description.errors|striptags }}</div>{% endif %}
+          </div>
+
+          <div class="col-12">
+            <label class="form-label" for="{{ form.attachment.id_for_label }}">{% trans "Attachment" %} <span class="text-muted fw-normal">({% trans "optional" %})</span></label>
+            {{ form.attachment }}
+            <div class="form-text">{% trans "Optional supporting document (e.g. a medical note)." %}</div>
+            {% if form.attachment.errors %}<div class="text-danger small mt-1">{{ form.attachment.errors|striptags }}</div>{% endif %}
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-4" id="leaveSubmit">
+          <span class="btn-spinner"></span>{% trans "Submit request" %}
+        </button>
+      </form>
+    </div>
+  </div>
+
+  {# ---- The student's own past requests ---- #}
+  <div class="col-lg-5">
+    <div class="sp-card h-100 sp-fade">
+      <div class="sp-eyebrow mb-1">{% trans "History" %}</div>
+      <h2 class="sp-section-title mb-3">{% trans "Your requests" %}</h2>
+
+      {% if requests %}
+        {% for r in requests %}
+          <div class="tl-row" style="align-items:flex-start;">
+            <span class="tl-main">
+              <span class="tl-title">{{ r.get_reason_type_display }}</span>
+              <span class="tl-sub">
+                {{ r.start_date|date:"j M Y" }} – {{ r.end_date|date:"j M Y" }}
+                · {% blocktrans count days=r.num_days %}{{ days }} day{% plural %}{{ days }} days{% endblocktrans %}
+              </span>
+              <span class="tl-sub">
+                {% if r.subject %}{{ r.subject.code }}{% else %}{% trans "All subjects" %}{% endif %}
+                {% if r.attachment %} · <a href="{{ r.attachment.url }}" target="_blank" rel="noopener">{% trans "attachment" %}</a>{% endif %}
+              </span>
+            </span>
+            <span class="leave-status leave-status--{{ r.status|lower }}">{{ r.get_status_display }}</span>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="sp-empty">
+          <div class="sp-empty__mark">&#128233;</div>
+          <h5>{% trans "No requests yet" %}</h5>
+          <p class="mb-0">{% trans "Your submitted leave requests will appear here." %}</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+  // Micro-interaction only: show the button's spinner on submit. All validation
+  // and storage happen server-side; this never gates the request.
+  document.getElementById('leaveForm').addEventListener('submit', function () {
+    document.getElementById('leaveSubmit').classList.add('is-loading');
+  });
+</script>
+{% endblock %}

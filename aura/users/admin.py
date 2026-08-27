@@ -11,7 +11,7 @@ from .models import (
 @admin.register(User)
 class UserAdmin(DjangoUserAdmin):
     fieldsets = DjangoUserAdmin.fieldsets + (
-        ("Perfil", {"fields": ("role",)}),
+        ("Profile", {"fields": ("role",)}),
     )
     list_display = ("username", "email", "first_name", "last_name", "role", "is_staff", "is_active")
     list_filter = ("role", "is_staff", "is_active")
@@ -41,8 +41,8 @@ class DeviceAdmin(admin.ModelAdmin):
 
 @admin.register(StudentProfile)
 class StudentProfileAdmin(admin.ModelAdmin):
-    list_display = ("user",)
-    search_fields = ("user__username", "user__email")
+    list_display = ("user", "student_id")
+    search_fields = ("user__username", "user__email", "student_id")
 
 
 @admin.register(TeacherProfile)

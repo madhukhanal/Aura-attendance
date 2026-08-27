@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Control Center" %} — AURA{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <span class="eyebrow">{% trans "Administration" %}</span>
+  <h1 class="h3 mb-1">{% trans "Control Center" %}</h1>
+  <p class="lead mb-0">
+    {% blocktrans with name=request.user.get_full_name|default:request.user.username %}Welcome back, {{ name }}. Manage people, academic structure and attendance security from here.{% endblocktrans %}
+  </p>
+</div>
+
+<!-- At-a-glance counts -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card h-100"><div class="stat">
+      <div class="stat__label">{% trans "Students" %}</div>
+      <div class="stat__value">{{ stats.students }}</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card h-100"><div class="stat">
+      <div class="stat__label">{% trans "Professors" %}</div>
+      <div class="stat__value">{{ stats.professors }}</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card h-100"><div class="stat">
+      <div class="stat__label">{% trans "Sections" %}</div>
+      <div class="stat__value">{{ stats.sections }}</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card h-100"><div class="stat">
+      <div class="stat__label">{% trans "Subjects" %}</div>
+      <div class="stat__value">{{ stats.subjects }}</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card h-100"><div class="stat">
+      <div class="stat__label">{% trans "Active routines" %}</div>
+      <div class="stat__value">{{ stats.routines }}</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card h-100"><div class="stat">
+      <div class="stat__label">{% trans "Live now" %}</div>
+      <div class="stat__value {% if stats.active_sessions %}stat__value--brand{% endif %}">{{ stats.active_sessions }}</div>
+    </div></div>
+  </div>
+</div>
+
+<!-- Security posture -->
+<div class="card mb-4">
+  <div class="card-body d-flex flex-wrap align-items-center gap-2">
+    <span class="eyebrow me-2">{% trans "Attendance security" %}</span>
+    {% if security.device %}<span class="pill pill--good">{% trans "Device binding: On" %}</span>{% else %}<span class="pill pill--warn">{% trans "Device binding: Off" %}</span>{% endif %}
+    {% if security.network %}<span class="pill pill--good">{% trans "Network check: On" %}</span>{% else %}<span class="pill pill--warn">{% trans "Network check: Off" %}</span>{% endif %}
+    {% if security.gps %}<span class="pill pill--good">{% trans "GPS check: On" %}</span>{% else %}<span class="pill pill--warn">{% trans "GPS check: Off" %}</span>{% endif %}
+    <span class="pill pill--warn" style="background:var(--bg);color:var(--ink-soft);border-color:var(--line)">{% trans "GPS radius" %}: {{ security.gps_radius }} m</span>
+    <span class="pill pill--warn" style="background:var(--bg);color:var(--ink-soft);border-color:var(--line)">{% trans "QR expiry" %}: {{ security.qr_expiry }} s</span>
+    <a href="{% url 'admin_system_settings' %}" class="btn btn-sm btn-outline-secondary ms-auto">{% trans "Adjust settings" %}</a>
+  </div>
+</div>
+
+<!-- Management areas -->
+{% for group in sections %}
+<div class="mb-2 mt-4"><span class="eyebrow">{{ group.heading }}</span></div>
+<div class="row g-3 mb-2">
+  {% for card in group.cards %}
+  <div class="col-12 col-sm-6 col-lg-3">
+    <a class="hub-card" href="{{ card.url }}">
+      <span class="hub-card__icon" aria-hidden="true">
+        {% if card.icon == 'users' %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><path d="M16 6.5a3 3 0 0 1 0 5.8"/><path d="M17.5 20a5.5 5.5 0 0 0-3-4.9"/></svg>
+        {% elif card.icon == 'device' %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="3" width="10" height="18" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+        {% elif card.icon == 'section' %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="9" r="2.5"/><circle cx="16" cy="9" r="2.5"/><path d="M3.5 19a4.5 4.5 0 0 1 9 0"/><path d="M12.5 19a4.5 4.5 0 0 1 8-2.6"/></svg>
+        {% elif card.icon == 'subject' %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11a2 2 0 0 1 2 2v14l-4-2-4 2V6a2 2 0 0 0-2-2H5z"/><path d="M5 4v14"/></svg>
+        {% elif card.icon == 'group' %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="8.5" y="14" width="7" height="7" rx="1"/></svg>
+        {% elif card.icon == 'routine' %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>
+        {% elif card.icon == 'report' %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+        {% elif card.icon == 'import' %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v11M8 10l4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        {% elif card.icon == 'audit' %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>
+        {% elif card.icon == 'settings' %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>
+        {% elif card.icon == 'network' %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+        {% elif card.icon == 'domain' %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+        {% else %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>{% endif %}
+      </span>
+      <span class="hub-card__title">{{ card.title }}</span>
+      <span class="hub-card__desc">{{ card.desc }}</span>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+{% endfor %}
+{% endblock %}

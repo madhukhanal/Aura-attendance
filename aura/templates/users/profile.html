@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Profile" %} — Techspire College{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <span class="eyebrow">{% trans "Account" %}</span>
+  <h1 class="h3 mb-1">{% trans "Your profile" %}</h1>
+  <p class="lead mb-0">{% trans "Manage your name and review your account details." %}</p>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header">{% trans "Personal details" %}</div>
+      <div class="card-body">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="{{ form.first_name.id_for_label }}">{% trans "First name" %}</label>
+              {{ form.first_name }}
+              {% for e in form.first_name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="{{ form.last_name.id_for_label }}">{% trans "Last name" %}</label>
+              {{ form.last_name }}
+              {% for e in form.last_name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary mt-4">{% trans "Save changes" %}</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card mb-4">
+      <div class="card-header">{% trans "Account" %}</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-5 text-muted fw-normal">{% trans "Username" %}</dt>
+          <dd class="col-7 fw-semibold text-end fw-mono">{{ user.username }}</dd>
+          <dt class="col-5 text-muted fw-normal">{% trans "Email" %}</dt>
+          <dd class="col-7 fw-semibold text-end">{{ user.email|default:"—" }}</dd>
+          <dt class="col-5 text-muted fw-normal">{% trans "Role" %}</dt>
+          <dd class="col-7 text-end"><span class="pill pill--warn">{{ user.get_role_display }}</span></dd>
+          {% if active_section %}
+            <dt class="col-5 text-muted fw-normal mt-2">{% trans "Section" %}</dt>
+            <dd class="col-7 fw-semibold text-end mt-2">{{ active_section.section.name }}</dd>
+          {% endif %}
+          {% if routine_count is not None %}
+            <dt class="col-5 text-muted fw-normal mt-2">{% trans "Active routines" %}</dt>
+            <dd class="col-7 fw-semibold text-end mt-2">{{ routine_count }}</dd>
+          {% endif %}
+        </dl>
+      </div>
+    </div>
+
+    {% if summary %}
+      <div class="card mb-4">
+        <div class="card-header">{% trans "Attendance" %}</div>
+        <div class="card-body text-center">
+          <div class="stat__value {% if summary.percentage < 75 %}stat__value--brand{% endif %}">{{ summary.percentage }}%</div>
+          <p class="text-muted small mb-2">{{ summary.total_present }} / {{ summary.total_eligible }} {% trans "sessions attended" %}</p>
+          <a href="{% url 'student_dashboard' %}" class="btn btn-sm btn-outline-secondary">{% trans "View details" %}</a>
+        </div>
+      </div>
+    {% endif %}
+
+    {% if device is not None %}
+      <div class="card mb-4">
+        <div class="card-header">{% trans "Device" %}</div>
+        <div class="card-body">
+          {% if device %}
+            <p class="mb-1"><span class="pill pill--good">{% trans "Bound" %}</span></p>
+            <p class="text-muted small mb-0">{% trans "Registered" %} {{ device.registered_at|date:"M j, Y" }}</p>
+          {% else %}
+            <p class="text-muted small mb-0">{% trans "No device bound yet. Your first check-in will register this device." %}</p>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="card">
+      <div class="card-header">{% trans "Security" %}</div>
+      <div class="card-body">
+        <a href="{% url 'account_change_password' %}" class="btn btn-outline-secondary btn-sm">{% trans "Change password" %}</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

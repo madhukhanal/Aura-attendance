@@ -1,25 +1,137 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}Aluno — AURA{% endblock %}
+{% block title %}{% trans "Dashboard" %} — AURA{% endblock %}
 
 {% block content %}
-  <div class="card shadow-sm">
-    <div class="card-body">
-      <h1 class="h5 mb-3">Minhas matrículas</h1>
-      {% if enrollments %}
-        <ul class="list-group">
-          {% for e in enrollments %}
-            <li class="list-group-item">
-              <div class="fw-semibold">{{ e.class_group.subject.code }} / {{ e.class_group.name }}</div>
-              <div class="text-muted small">{{ e.class_group.subject.name }}</div>
-              <div class="text-muted small">Professor: {{ e.class_group.professor.get_full_name|default:e.class_group.professor.username }}</div>
-            </li>
-          {% endfor %}
-        </ul>
+<div class="page-head d-flex flex-wrap justify-content-between align-items-start gap-3">
+  <div>
+    <span class="eyebrow">{% trans "Student" %}</span>
+    <h1 class="h3 mb-1">{% trans "Welcome back" %}, {{ user.first_name|default:user.username }}</h1>
+    <p class="lead mb-0">{% trans "Check in to your class and track your attendance." %}</p>
+  </div>
+  <a href="{% url 'student_scanner' %}" class="btn btn-primary btn-lg d-inline-flex align-items-center gap-2">
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M0 .5A.5.5 0 0 1 .5 0h3a.5.5 0 0 1 0 1H1v2.5a.5.5 0 0 1-1 0v-3Zm12 0a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-1 0V1h-2.5a.5.5 0 0 1-.5-.5ZM.5 15a.5.5 0 0 1-.5-.5v-3a.5.5 0 0 1 1 0V15h2.5a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5ZM15 15a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1 0-1H15v-2.5a.5.5 0 0 1 1 0v3a.5.5 0 0 1-.5.5Z"/>
+      <path d="M2 2h4v4H2V2Zm5 0h4v4H7V2Zm-5 5h4v4H2V7Zm5 0h4v4H7V7Zm1-5h4v4H8V2Zm0 5h4v4H8V7Z"/>
+    </svg>
+    {% trans "Scan QR Code" %}
+  </a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="card stat h-100">
+      <span class="stat__label">{% trans "Overall attendance" %}</span>
+      <span class="stat__value {% if summary.percentage < 75 %}stat__value--brand{% endif %}">{{ summary.percentage|floatformat:0 }}%</span>
+      <span class="mt-2">
+        {% if summary.percentage < 75 %}<span class="pill pill--risk">{% trans "At risk" %}</span>
+        {% else %}<span class="pill pill--good">{% trans "Good" %}</span>{% endif %}
+      </span>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat h-100">
+      <span class="stat__label">{% trans "Sessions present" %}</span>
+      <span class="stat__value">{{ summary.total_present }}</span>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat h-100">
+      <span class="stat__label">{% trans "Sessions absent" %}</span>
+      <span class="stat__value">{{ summary.total_absent }}</span>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat h-100">
+      <span class="stat__label">{% trans "Section" %}</span>
+      {% if active_memberships %}
+        {% for mem in active_memberships %}<span class="stat__value" style="font-size:1.5rem">{{ mem.section.name }}</span>{% endfor %}
       {% else %}
-        <div class="text-muted">Você ainda não está matriculado em nenhuma turma. Faça a matrícula pelo Admin por enquanto.</div>
+        <span class="text-muted small mt-2">{% trans "Not assigned yet" %}</span>
       {% endif %}
     </div>
   </div>
-{% endblock %}
+</div>
 
+<div class="card mb-4">
+  <div class="card-header">{% trans "Today's classes" %}</div>
+  <div class="card-body p-0">
+    {% if today_classes %}
+      <ul class="list-group list-group-flush">
+        {% for c in today_classes %}
+        <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div>
+            <div class="fw-semibold">{{ c.routine.subject.name }} <span class="text-muted fw-mono small">{{ c.routine.subject.code }}</span></div>
+            <div class="text-muted small">{{ c.routine.teaching_group.name }} · <span class="fw-mono">{{ c.routine.start_time|time:"H:i" }}–{{ c.routine.end_time|time:"H:i" }}</span></div>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            {% if c.status == 'live' %}<span class="pill pill--good">● {{ c.status_label }}</span>
+            {% elif c.status == 'upcoming' %}<span class="pill pill--warn">{{ c.status_label }}</span>
+            {% else %}<span class="pill">{{ c.status_label }}</span>{% endif %}
+            {% if c.status == 'live' %}
+              <a href="{% url 'student_scanner' %}" class="btn btn-sm btn-primary">{% trans "Scan QR" %}</a>
+            {% endif %}
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-state__mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        </div>
+        <h5>{% trans "No classes scheduled today" %}</h5>
+        <p class="mb-0">{% trans "Your classes for today will appear here." %}</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>{% trans "Recent attendance" %}</span>
+    <a href="{% url 'student_dashboard' %}" class="btn btn-sm btn-outline-secondary">{% trans "Full report" %}</a>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 align-middle">
+        <thead>
+          <tr>
+            <th>{% trans "Date & time" %}</th>
+            <th>{% trans "Subject" %}</th>
+            <th>{% trans "Teacher" %}</th>
+            <th>{% trans "Status" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for record in attendance_history %}
+          <tr>
+            <td class="fw-mono small">{{ record.session.date|date:"M j" }} · {{ record.timestamp|time:"H:i" }}</td>
+            <td>
+              <span class="fw-semibold">{{ record.session.routine.subject.code }}</span>
+              <span class="text-muted small d-block">{{ record.session.routine.teaching_group.name }}</span>
+            </td>
+            <td>{{ record.session.teacher.get_full_name|default:record.session.teacher.username }}</td>
+            <td>
+              {% if record.status == 'PRESENT' %}<span class="pill pill--good">{% trans "Present" %}</span>
+              {% else %}<span class="pill pill--risk">{{ record.status }}</span>{% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4">
+            <div class="empty-state">
+              <div class="empty-state__mark" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              </div>
+              <h5>{% trans "No attendance yet" %}</h5>
+              <p class="mb-0">{% trans "Scan the classroom QR to record your first check-in." %}</p>
+            </div>
+          </td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
