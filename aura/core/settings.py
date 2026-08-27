@@ -1,5 +1,7 @@
 import os
 from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -11,9 +13,14 @@ SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure--#g*^t1*%x3&9=0sp0b3%
 DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 
 allowed_hosts_env = os.environ.get('ALLOWED_HOSTS', '')
+ALLOWED_HOSTS = [
+    host.strip() for host in allowed_hosts_env.split(',') if host.strip()
+] or ['10.188.42.44', 'localhost', '127.0.0.1']
 
-ALLOWED_HOSTS = ['10.188.42.44', 'localhost', '127.0.0.1']  
-# ALLOWED_HOSTS = allowed_hosts_env.split(',') if allowed_hosts_env else []
+csrf_origins_env = os.environ.get('CSRF_TRUSTED_ORIGINS', '')
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip() for origin in csrf_origins_env.split(',') if origin.strip()
+]
 
 
 INSTALLED_APPS = [
@@ -37,6 +44,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -69,12 +77,57 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'core.wsgi.application'
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+# ---------------------------------------------------------------------------
+# Database — environment-driven so the SAME code runs on SQLite locally and
+# PostgreSQL in production, with NO hard-coded credentials. Resolution order:
+#   1. DATABASE_URL  (e.g. postgres://user:pass@host:5432/dbname) — the standard
+#      12-factor form, parsed by dj-database-url.
+#   2. Discrete DB_* vars (DB_ENGINE / DB_NAME / DB_USER / DB_PASSWORD /
+#      DB_HOST / DB_PORT) — convenient for a hand-managed Postgres server.
+#   3. SQLite fallback at aura/db.sqlite3 — local development only.
+#
+# For PostgreSQL, install the driver (and the URL parser if you use option 1):
+#     pip install "psycopg[binary]" dj-database-url
+# USE_TZ=True (below) keeps stored datetimes timezone-aware on either backend;
+# the model unique constraints, indexes and FK on_delete=PROTECT rules are
+# database-agnostic and apply identically on PostgreSQL.
+# ---------------------------------------------------------------------------
+DATABASE_URL = os.environ.get('DATABASE_URL', '').strip()
+DB_NAME = os.environ.get('DB_NAME', '').strip()
+
+if DATABASE_URL:
+    try:
+        import dj_database_url
+    except ImportError as exc:
+        raise ImproperlyConfigured(
+            "DATABASE_URL is set but dj-database-url is not installed. "
+            'Run: pip install dj-database-url "psycopg[binary]"'
+        ) from exc
+    default_db = dj_database_url.parse(DATABASE_URL)
+    # Persistent connections are a sensible Postgres default; only applied when
+    # the URL did not already specify one.
+    default_db.setdefault('CONN_MAX_AGE', int(os.environ.get('DB_CONN_MAX_AGE', '600')))
+    DATABASES = {'default': default_db}
+elif DB_NAME:
+    DATABASES = {
+        'default': {
+            'ENGINE': os.environ.get('DB_ENGINE', 'django.db.backends.postgresql'),
+            'NAME': DB_NAME,
+            'USER': os.environ.get('DB_USER', ''),
+            'PASSWORD': os.environ.get('DB_PASSWORD', ''),
+            'HOST': os.environ.get('DB_HOST', 'localhost'),
+            'PORT': os.environ.get('DB_PORT', '5432'),
+            'CONN_MAX_AGE': int(os.environ.get('DB_CONN_MAX_AGE', '600')),
+        }
     }
-}
+else:
+    # Documented local-development fallback. NOT for production.
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 AUTH_PASSWORD_VALIDATORS = [
     { 'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator', },
@@ -100,6 +153,14 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
+    },
+}
 
 # Media (user uploads). Currently used by data-import files and the optional
 # attachment on a student LeaveRequest. Served by the dev server only (see

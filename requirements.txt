@@ -6,6 +6,15 @@ openpyxl>=3.1.0
 djangorestframework>=3.14.0
 Pillow>=10.0.0
 python-dotenv>=1.0.0
+gunicorn>=23.0.0
+whitenoise>=6.9.0
+
+# PostgreSQL support (see core/settings.py DATABASES). psycopg 3 is the modern
+# driver; the [binary] extra ships prebuilt wheels so no local C toolchain is
+# needed. dj-database-url parses DATABASE_URL. Neither is required for the local
+# SQLite fallback, so local development still works without installing them.
+psycopg[binary]>=3.1
+dj-database-url>=2.1.0
 qrcode>=7.4.2
 # Test-only: decode generated QR PNGs to verify they are real, scannable codes
 opencv-python-headless>=4.8.0
