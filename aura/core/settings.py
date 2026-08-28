@@ -15,12 +15,12 @@ DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 allowed_hosts_env = os.environ.get('ALLOWED_HOSTS', '')
 ALLOWED_HOSTS = [
     host.strip() for host in allowed_hosts_env.split(',') if host.strip()
-] or ['10.188.42.44', 'localhost', '127.0.0.1']
+] or ['aura-attendance-570j.onrender.com', 'localhost', '127.0.0.1']
 
 csrf_origins_env = os.environ.get('CSRF_TRUSTED_ORIGINS', '')
 CSRF_TRUSTED_ORIGINS = [
     origin.strip() for origin in csrf_origins_env.split(',') if origin.strip()
-]
+] or ['https://aura-attendance-570j.onrender.com']
 
 
 INSTALLED_APPS = [
