@@ -27,8 +27,8 @@
     <nav class="navbar navbar-expand-lg">
       <div class="container">
         <a class="navbar-brand" href="{% url 'dashboard' %}">
-          {# Drop a real logo into static/img/logo.png and it replaces the crest automatically. #}
-          <img src="{% static 'img/logo.png' %}" alt="{% trans 'Techspire College' %}"
+          {# The static logo is backed by the manifest in production. #}
+          <img src="{% static 'img/logo.svg' %}" alt="{% trans 'Techspire College' %}"
                onerror="this.style.display='none'; document.getElementById('brandWordmark').style.display='inline-flex';">
           <span class="brand-mark" id="brandWordmark" style="display:none;">
             <svg class="brand-crest" viewBox="0 0 40 44" role="img" aria-label="{% trans 'Techspire College' %}" xmlns="http://www.w3.org/2000/svg">

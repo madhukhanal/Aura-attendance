@@ -30,9 +30,8 @@
     <nav class="navbar navbar-expand-lg">
       <div class="container">
         <a class="navbar-brand" href="{% url 'student_home' %}">
-          {# Replaceable placeholder: drop a real logo into static/img/logo.png #}
-          {# and it appears automatically in place of the crest. #}
-          <img src="{% static 'img/logo.png' %}" alt="{% trans 'Techspire College' %}"
+          {# Use the shared static logo so production manifest resolution succeeds. #}
+          <img src="{% static 'img/logo.svg' %}" alt="{% trans 'Techspire College' %}"
                onerror="this.style.display='none'; document.getElementById('tcLogoFallback').style.display='block';">
           <svg class="brand-crest" id="tcLogoFallback" style="display:none;" viewBox="0 0 40 44" role="img" aria-label="{% trans 'Techspire College' %}" xmlns="http://www.w3.org/2000/svg">
             <defs><linearGradient id="auraCrestSNav" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B8203A"/><stop offset="1" stop-color="#8E1830"/></linearGradient></defs>
