@@ -16,6 +16,7 @@ from academics.services import (
     process_checkin, get_eligible_students,
     decode_scan_token, validate_qr_payload,
     can_manage_session_attendance, mark_manual_attendance,
+    remove_manual_attendance,
     maybe_expire_session, expire_overdue_sessions,
     set_record_status, get_session_attendance,
 )
@@ -86,26 +87,63 @@ def teacher_dashboard(request):
 
 @login_required
 def start_session(request):
-    """Start (or route to the correct destination for) the teacher's current class.
+    """Start (or route to) a SPECIFIC class for this teacher.
 
-    Server-authoritative (§26): the routine is derived from the teacher + the
-    server clock via get_active_routine — never from a client-supplied section,
-    subject or routine id. Enforces the one-session / terminal lifecycle before
-    creating anything (§3/§4).
+    §3/§26: the class is identified by the routine id the dashboard card submits,
+    and the SERVER authorizes that choice — the routine must belong to this
+    teacher and be scheduled today. (Accepting an id the server then verifies is
+    NOT a §26 violation: it mirrors how set_attendance_status trusts a client
+    student_id only after confirming session ownership. What §26 forbids is
+    trusting a client field to *grant* access, which never happens here.)
+
+    When no routine id is supplied we fall back to resolving the class from the
+    server clock via get_active_routine. That keeps the "smart entry" dashboard
+    and older links working — but resolving purely by wall clock is exactly what
+    caused the reported bug (starting CS302 could surface CS301's report, because
+    two of a teacher's routines can match the same instant and .first() wins), so
+    it is now only a fallback, never how the dashboard Start button picks a class.
+
+    The one-session-per-routine / ENDED-is-terminal lifecycle is enforced before
+    creating anything (§3/§4): a live class routes to its live screen, an ended
+    class to its final report, and only an unrun class is actually started.
     """
     if not _is_professor(request.user) or request.method != "POST":
         return HttpResponseForbidden()
 
-    routine = get_active_routine(request.user)
-    if not routine:
-        return render(request, "academics/attendance/teacher_dashboard.html", {
-            "error": _("There is no class scheduled for you right now."),
-            "routine": None,
-        })
-
-    # If a session already exists for this class today, route rather than
-    # duplicate: live -> its live screen; ended -> its report (terminal, §3/§4).
     today = timezone.localdate()
+
+    routine_id = request.POST.get('routine_id')
+    if routine_id:
+        # Explicit class chosen on the dashboard. Authorize server-side: it must
+        # be THIS teacher's routine, active, and scheduled today. Anything else is
+        # refused — a class is never started off a client id we did not verify.
+        routine = (
+            Routine.objects
+            .filter(id=routine_id, teacher=request.user, is_active=True)
+            .select_related('subject', 'teaching_group')
+            .first()
+        )
+        if routine is None:
+            return render(request, "academics/attendance/teacher_dashboard.html", {
+                "error": _("You can only start your own scheduled classes."),
+                "routine": None,
+            })
+        if routine.weekday != today.isoweekday():
+            return render(request, "academics/attendance/teacher_dashboard.html", {
+                "error": _("That class is not scheduled for today."),
+                "routine": None,
+            })
+    else:
+        # Fallback: no class named -> resolve from the server clock (back-compat).
+        routine = get_active_routine(request.user)
+        if not routine:
+            return render(request, "academics/attendance/teacher_dashboard.html", {
+                "error": _("There is no class scheduled for you right now."),
+                "routine": None,
+            })
+
+    # If a session already exists for THIS class today, route rather than
+    # duplicate: live -> its live screen; ended -> its report (terminal, §3/§4).
     existing = AttendanceSession.objects.filter(
         routine=routine, start_time__date=today
     ).order_by('-start_time').first()
@@ -127,7 +165,7 @@ def start_session(request):
         })
 
     try:
-        session = start_attendance_session(request.user, lat, lon)
+        session = start_attendance_session(request.user, lat, lon, routine=routine)
     except ValidationError as e:
         # Defensive: a session appeared between the check above and now. Re-resolve
         # and route to the right place instead of a dead-end error.
@@ -263,14 +301,17 @@ def session_report(request, session_id):
 
 @login_required
 def set_attendance_status(request, session_id):
-    """Teacher/admin sets a student's status to PRESENT or LATE (§11/§15/§25).
+    """Teacher/admin sets a student's status to PRESENT or LATE, or removes a
+    manual record (§6/§11/§15/§25).
 
     POST-only. Authorization is enforced server-side via
     can_manage_session_attendance — an ordinary professor can only touch their
     own class, never another teacher's (§26). Works for both a live session and
-    a completed one (post-hoc correction). Responds with JSON for the live
-    screen's inline toggle (fetch) and with a redirect back to the report for a
-    plain form POST.
+    a completed one (post-hoc correction). ``action=remove`` deletes a MANUAL
+    record via remove_manual_attendance, which refuses a genuine QR self-scan;
+    otherwise the status is set to PRESENT or LATE. Responds with JSON for the
+    live screen's inline toggle (fetch) and with a redirect back to the report
+    for a plain form POST.
     """
     if request.method != "POST":
         return HttpResponseForbidden()
@@ -290,6 +331,21 @@ def set_attendance_status(request, session_id):
     if not student:
         if is_ajax:
             return JsonResponse({"error": str(_("Student not found."))}, status=400)
+        return redirect('session_report', session_id=session.id)
+
+    if request.POST.get("action") == "remove":
+        # §6: undo a manually-added record from the report itself, returning the
+        # student to Absent. remove_manual_attendance enforces the same rule as
+        # everywhere else — a genuine QR self-scan is refused server-side, so a
+        # scanned record can never be deleted through this endpoint.
+        try:
+            remove_manual_attendance(request.user, session, student)
+        except ValidationError as e:
+            if is_ajax:
+                return JsonResponse({"error": e.message}, status=400)
+            return redirect('session_report', session_id=session.id)
+        if is_ajax:
+            return JsonResponse({"success": True, "removed": True, "student_id": student.id})
         return redirect('session_report', session_id=session.id)
 
     try:
@@ -587,6 +643,7 @@ def manual_attendance(request, session_id):
     err_msg = None
 
     if request.method == "POST":
+        action = request.POST.get("action", "add")
         student_id = request.POST.get("student_id")
         reason = request.POST.get("reason", "")
         from django.contrib.auth import get_user_model
@@ -594,9 +651,35 @@ def manual_attendance(request, session_id):
         student = User.objects.filter(id=student_id).first()
         if not student:
             err_msg = _("Student not found.")
+        elif action == "remove":
+            # §6: undo a manually-added record, returning the student to Absent.
+            # The service refuses to delete a genuine QR self-scan.
+            try:
+                remove_manual_attendance(request.user, session, student)
+                ok_msg = _("Manual attendance removed for %(name)s.") % {
+                    "name": student.get_full_name() or student.username
+                }
+            except ValidationError as e:
+                err_msg = e.message
+        elif action == "status":
+            # Teacher-driven Present<->Late (§11/§15). Reuses the SAME service the
+            # live screen and report use — it flips an existing record (QR or
+            # manual) or, for a still-absent eligible student, creates a MANUAL
+            # record with the chosen status. A QR record is never removed here;
+            # only its present/late status changes, so a real scan is preserved.
+            try:
+                set_record_status(request.user, session, student, request.POST.get("status"))
+                ok_msg = _("Attendance updated for %(name)s.") % {
+                    "name": student.get_full_name() or student.username
+                }
+            except ValidationError as e:
+                err_msg = e.message
         else:
             try:
-                mark_manual_attendance(request.user, session, student, reason=reason)
+                mark_manual_attendance(
+                    request.user, session, student,
+                    reason=reason, status=request.POST.get("status", "PRESENT"),
+                )
                 ok_msg = _("Attendance recorded for %(name)s.") % {
                     "name": student.get_full_name() or student.username
                 }

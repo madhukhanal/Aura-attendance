@@ -180,42 +180,63 @@ def student_dashboard(request):
 @login_required
 def teacher_dashboard(request):
     """"My Reports" — a professor's own attendance session history (§18/§19).
-
-    This is a history of class meetings, not a timetable: one row per
-    AttendanceSession the teacher has run, newest first, each annotated with its
-    present/late/absent breakdown and attendance rate. "View Report" opens the
-    per-session report; a still-live session links to its live screen. The
-    weekly timetable lives on the dashboard, so it is intentionally not repeated
-    here.
     """
     if getattr(request.user, 'role', None) != User.Role.PROFESSOR:
         return HttpResponseForbidden()
 
-    from academics.services import expire_overdue_sessions, get_session_attendance
+    from academics.services import expire_overdue_sessions
+    from django.db.models import Count, Q
 
-    # Keep the lifecycle honest before we read it: close out anything this
-    # teacher left running past its scheduled end (§4), so the history shows
-    # Completed rather than a stale Live.
     expire_overdue_sessions(teacher=request.user)
 
     sessions = (
         AttendanceSession.objects
         .filter(teacher=request.user)
         .select_related('routine__subject', 'routine__teaching_group')
+        .prefetch_related('routine__teaching_group__sections')
         .order_by('-start_time')[:100]
     )
+    
+    session_list = list(sessions)
+    session_ids = [s.id for s in session_list]
+    
+    eligible_counts = {}
+    stats_map = {}
+    if session_ids:
+        eligible_counts = dict(AttendanceSession.objects.filter(id__in=session_ids)
+            .annotate(total=Count('routine__teaching_group__sections__memberships__student', 
+                                  filter=Q(routine__teaching_group__sections__memberships__is_active=True), 
+                                  distinct=True))
+            .values_list('id', 'total'))
+            
+        record_counts = AttendanceRecord.objects.filter(session_id__in=session_ids).values('session_id', 'status').annotate(count=Count('id'))
+        
+        stats_map = {sid: {'present': 0, 'late': 0} for sid in session_ids}
+        for rc in record_counts:
+            sid = rc['session_id']
+            status = (rc['status'] or 'PRESENT').upper()
+            if status == 'LATE':
+                stats_map[sid]['late'] += rc['count']
+            else:
+                stats_map[sid]['present'] += rc['count']
 
     session_rows = []
-    for s in sessions:
-        summary = get_session_attendance(s)
+    for s in session_list:
+        total = eligible_counts.get(s.id, 0)
+        present = stats_map.get(s.id, {}).get('present', 0)
+        late = stats_map.get(s.id, {}).get('late', 0)
+        attended = present + late
+        absent = total - attended
+        rate = round(attended / total * 100, 1) if total else 0.0
+        
         session_rows.append({
             "session": s,
-            "present": summary["present"],
-            "late": summary["late"],
-            "absent": summary["absent"],
-            "attended": summary["attended"],
-            "total": summary["total"],
-            "rate": summary["rate"],
+            "present": present,
+            "late": late,
+            "absent": absent,
+            "attended": attended,
+            "total": total,
+            "rate": rate,
             "sections": list(s.routine.teaching_group.sections.all()),
             "class_type": s.routine.class_type,
         })

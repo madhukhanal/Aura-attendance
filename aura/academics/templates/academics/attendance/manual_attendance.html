@@ -43,10 +43,18 @@
             {% for row in absent_rows %}
               <form method="POST" action="{% url 'manual_attendance' session.id %}" class="list-group-item px-0 py-3">
                 {% csrf_token %}
+                <input type="hidden" name="action" value="add">
                 <input type="hidden" name="student_id" value="{{ row.student.id }}">
                 <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
                   <span class="fw-semibold">{{ row.student.get_full_name|default:row.student.username }}</span>
-                  <button type="submit" class="btn btn-primary btn-sm flex-shrink-0">{% trans "Mark present" %}</button>
+                  <div class="d-inline-flex align-items-center gap-1 flex-shrink-0">
+                    <button type="submit" name="status" value="PRESENT" class="btn btn-primary btn-sm">{% trans "Mark present" %}</button>
+                    <button type="submit" name="status" value="LATE"
+                            class="btn btn-outline-warning btn-sm d-inline-flex align-items-center px-2"
+                            aria-label="{% trans 'Mark as late' %}" title="{% trans 'Mark as late' %}">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    </button>
+                  </div>
                 </div>
                 <input type="text" name="reason" class="form-control form-control-sm"
                        placeholder="{% trans 'Reason (optional) — e.g. device not working' %}" maxlength="500">
@@ -83,6 +91,7 @@
                   <th>{% trans "Student" %}</th>
                   <th>{% trans "How" %}</th>
                   <th class="text-end">{% trans "Time" %}</th>
+                  <th class="text-end"></th>
                 </tr>
               </thead>
               <tbody>
@@ -103,6 +112,53 @@
                       {% endif %}
                     </td>
                     <td class="text-end fw-mono small">{{ row.record.timestamp|time:"H:i" }}</td>
+                    <td class="text-end">
+                      {% comment %}
+                        Compact secondary row actions (§1/§6). The Late⇄Present
+                        toggle uses the existing set_record_status service, so it
+                        works for a QR OR a manual record — only the present/late
+                        status changes, a real scan is never destroyed. The Remove
+                        control appears ONLY for a manual entry; a genuine QR
+                        self-scan has no Remove button, and remove_manual_attendance
+                        refuses it server-side even if the endpoint is called directly.
+                      {% endcomment %}
+                      <div class="d-inline-flex align-items-center gap-1">
+                        {% if row.record.status == 'LATE' %}
+                          <form method="POST" action="{% url 'manual_attendance' session.id %}" class="m-0">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="status">
+                            <input type="hidden" name="status" value="PRESENT">
+                            <input type="hidden" name="student_id" value="{{ row.student.id }}">
+                            <button type="submit" class="btn btn-sm btn-outline-success d-inline-flex align-items-center px-2"
+                                    aria-label="{% trans 'Mark as present' %}" title="{% trans 'Mark as present' %}">
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                            </button>
+                          </form>
+                        {% else %}
+                          <form method="POST" action="{% url 'manual_attendance' session.id %}" class="m-0">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="status">
+                            <input type="hidden" name="status" value="LATE">
+                            <input type="hidden" name="student_id" value="{{ row.student.id }}">
+                            <button type="submit" class="btn btn-sm btn-outline-warning d-inline-flex align-items-center px-2"
+                                    aria-label="{% trans 'Mark as late' %}" title="{% trans 'Mark as late' %}">
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                            </button>
+                          </form>
+                        {% endif %}
+                        {% if row.record.method == 'MANUAL' %}
+                          <form method="POST" action="{% url 'manual_attendance' session.id %}" class="m-0">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="remove">
+                            <input type="hidden" name="student_id" value="{{ row.student.id }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center px-2"
+                                    aria-label="{% trans 'Remove manual attendance' %}" title="{% trans 'Remove manual attendance (returns the student to Absent)' %}">
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M10 11v6M14 11v6"/></svg>
+                            </button>
+                          </form>
+                        {% endif %}
+                      </div>
+                    </td>
                   </tr>
                 {% endfor %}
               </tbody>

@@ -1,0 +1,4267 @@
+[
+{
+  "model": "sites.site",
+  "fields": {
+    "domain": "example.com",
+    "name": "example.com"
+  }
+},
+{
+  "model": "users.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$3VOYC6RMho7Cnx5CWgyGDT$zHcdRmdv5S9dNXBKtg/NP0ZsC6OtolDDcb4yaxqG9xs=",
+    "last_login": "2026-08-26T07:40:48.893Z",
+    "is_superuser": true,
+    "username": "admin",
+    "first_name": "Dev",
+    "last_name": "Admin",
+    "email": "admin@test.techspire.edu.np",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-08-22T16:25:09.912Z",
+    "role": "ADMIN",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "users.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1200000$WfXGEHrGQ34imDAYAjSPog$UCrdCwFSA5Dg2CXbdC1jjztET+aGv5B/av0TjCNI86Q=",
+    "last_login": "2026-08-27T07:43:29.756Z",
+    "is_superuser": false,
+    "username": "teacher",
+    "first_name": "Professor",
+    "last_name": "Test",
+    "email": "teacher@test.techspire.edu.np",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-08-22T16:25:10.416Z",
+    "role": "PROFESSOR",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "users.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$kg9UDASjljwWSPO2sndYu7$tcbxYZvri0G0/4u3Acqm2Uew95Ha5Pq8XGkNtxF/gmY=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "student1",
+    "first_name": "Student",
+    "last_name": "One",
+    "email": "student1@example.edu",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-08-22T16:25:10.905Z",
+    "role": "ALUNO",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "users.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$gmZAVT7SwHhxHyaXyvWfZ6$cRXbJC8xnjvo4xJojfgxjlkVTrnGdlcpt5oRUor20C0=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "student2",
+    "first_name": "Student",
+    "last_name": "Two",
+    "email": "student2@example.edu",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-08-22T16:25:11.392Z",
+    "role": "ALUNO",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "users.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$re6PTnOvR11zXKzgCcqkTd$Nkv3rQ/qalHIoNU8V+eEihritb+nupjG4kL1z9QbADc=",
+    "last_login": "2026-08-22T19:43:58.662Z",
+    "is_superuser": false,
+    "username": "rajkurm8@gmail.com",
+    "first_name": "Raj",
+    "last_name": "Kurmi",
+    "email": "rajkurm8@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-08-22T19:27:19.113Z",
+    "role": "ADMIN",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "users.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$KThU5KZlKVFUoX27GTe0NF$fWFZOcsoXC3pB1IOalsejbcjJBPzBEyb4VraBNU2RNM=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "rajkurmi888@gmail.com",
+    "first_name": "Raj",
+    "last_name": "Kurmi",
+    "email": "rajkurmi888@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-08-22T19:54:57.285Z",
+    "role": "PROFESSOR",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "users.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$L9084J8EB6tR21itAV4bOZ$drd2ifozcS6FSBD0gKiCbpT7p2gJVK/C1zSAtDevoMQ=",
+    "last_login": "2026-08-26T07:42:15.863Z",
+    "is_superuser": false,
+    "username": "professor",
+    "first_name": "Professor",
+    "last_name": "Test",
+    "email": "professor@techspire.edu.np",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-08-23T10:09:22.036Z",
+    "role": "PROFESSOR",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "users.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1200000$ymgI03lbxIy0c60aFuIzi9$7ABWWnhuMUGWFRgniunaANY1i97YZC90G9MTuQrz6HI=",
+    "last_login": "2026-08-27T07:41:18.426Z",
+    "is_superuser": false,
+    "username": "student",
+    "first_name": "Student",
+    "last_name": "Test",
+    "email": "student@test.techspire.edu.np",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-08-23T10:09:23.521Z",
+    "role": "ALUNO",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "users.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1200000$CGop3r6P6iM0akwFXiBOl3$4N/zAnxrhkbginv3kMRLtcWdlcUDF721B4KTpn7yfiM=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "madhu",
+    "first_name": "Madhu",
+    "last_name": "Khanal",
+    "email": "madhukhanal367@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-08-23T13:31:20.551Z",
+    "role": "ADMIN",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "users.allowedemaildomain",
+  "pk": 1,
+  "fields": {
+    "domain": "gmail.com",
+    "is_active": true,
+    "created_at": "2026-08-23T06:56:33.158Z"
+  }
+},
+{
+  "model": "users.allowedemaildomain",
+  "pk": 2,
+  "fields": {
+    "domain": "test.local",
+    "is_active": true,
+    "created_at": "2026-08-23T10:09:20.543Z"
+  }
+},
+{
+  "model": "users.allowedemaildomain",
+  "pk": 3,
+  "fields": {
+    "domain": "techspire.edu.np",
+    "is_active": true,
+    "created_at": "2026-08-23T10:09:20.546Z"
+  }
+},
+{
+  "model": "users.allowedemaildomain",
+  "pk": 4,
+  "fields": {
+    "domain": "test.techspire.edu.np",
+    "is_active": true,
+    "created_at": "2026-08-23T13:22:56.336Z"
+  }
+},
+{
+  "model": "users.device",
+  "pk": 1,
+  "fields": {
+    "user": [
+      "student"
+    ],
+    "device_token_hash": "pbkdf2_sha256$1200000$S7uQ0vZDSS80koBqviAq6z$wbe+3l0ashqy3T+VmKbysU6cyYjt+pO8q2ylZH4jjsE=",
+    "registered_at": "2026-08-23T15:54:20.351Z",
+    "last_used_ip": "192.168.0.102",
+    "is_revoked": true,
+    "revoked_at": "2026-08-24T10:52:58.865Z"
+  }
+},
+{
+  "model": "users.device",
+  "pk": 2,
+  "fields": {
+    "user": [
+      "student"
+    ],
+    "device_token_hash": "pbkdf2_sha256$1200000$7DjInAUJNCap4Vsq4vsTxo$blJjLh4QqiPeYS2XxW4rwsFvyfZ+FrT3RqSdwhhoRBE=",
+    "registered_at": "2026-08-24T10:53:00.460Z",
+    "last_used_ip": "192.168.137.168",
+    "is_revoked": true,
+    "revoked_at": "2026-08-24T10:56:44.880Z"
+  }
+},
+{
+  "model": "users.device",
+  "pk": 3,
+  "fields": {
+    "user": [
+      "student"
+    ],
+    "device_token_hash": "pbkdf2_sha256$1200000$KjuhYRHyKj2mdRxBTlt5CB$30MvqBVQD6AAKXvWaVe0mytSMzW5lI/jbiVfSDoUnoo=",
+    "registered_at": "2026-08-24T10:56:46.373Z",
+    "last_used_ip": "192.168.137.168",
+    "is_revoked": true,
+    "revoked_at": "2026-08-25T04:44:40.699Z"
+  }
+},
+{
+  "model": "users.device",
+  "pk": 4,
+  "fields": {
+    "user": [
+      "student"
+    ],
+    "device_token_hash": "pbkdf2_sha256$1200000$6jvrDPPDj6Sq7i2dJO96y3$YhykygfqpnKfKABC8y3SE43aCpYEDDf8svDxf8eEI/0=",
+    "registered_at": "2026-08-25T04:44:42.424Z",
+    "last_used_ip": "127.0.0.1",
+    "is_revoked": true,
+    "revoked_at": "2026-08-26T07:50:01.745Z"
+  }
+},
+{
+  "model": "users.device",
+  "pk": 5,
+  "fields": {
+    "user": [
+      "student"
+    ],
+    "device_token_hash": "pbkdf2_sha256$1500000$D1cEvyvB3lg9W736ZaeAvH$DGpglUenI6ZXT4QzY2b7S8n4GnsmsSg5VGl73/hhzps=",
+    "registered_at": "2026-08-26T07:50:05.304Z",
+    "last_used_ip": "10.188.42.232",
+    "is_revoked": false,
+    "revoked_at": null
+  }
+},
+{
+  "model": "users.studentprofile",
+  "pk": 1,
+  "fields": {
+    "user": [
+      "student"
+    ],
+    "student_id": ""
+  }
+},
+{
+  "model": "users.systemsetting",
+  "pk": 1,
+  "fields": {
+    "gps_radius_meters": 40,
+    "qr_expiry_seconds": 999,
+    "require_device_binding": true,
+    "require_network_verification": false,
+    "require_gps_verification": true
+  }
+},
+{
+  "model": "academics.subject",
+  "pk": 1,
+  "fields": {
+    "code": "CS201",
+    "name": "Data Structures",
+    "professor": null,
+    "professors": []
+  }
+},
+{
+  "model": "academics.subject",
+  "pk": 2,
+  "fields": {
+    "code": "CS301",
+    "name": "Database Systems",
+    "professor": null,
+    "professors": []
+  }
+},
+{
+  "model": "academics.subject",
+  "pk": 3,
+  "fields": {
+    "code": "abc",
+    "name": "Networking",
+    "professor": null,
+    "professors": [
+      [
+        "professor"
+      ]
+    ]
+  }
+},
+{
+  "model": "academics.section",
+  "pk": 1,
+  "fields": {
+    "name": "F251",
+    "semester": "",
+    "created_at": "2026-08-22T16:25:11.874Z"
+  }
+},
+{
+  "model": "academics.section",
+  "pk": 2,
+  "fields": {
+    "name": "F255",
+    "semester": "",
+    "created_at": "2026-08-22T16:25:11.877Z"
+  }
+},
+{
+  "model": "academics.section",
+  "pk": 3,
+  "fields": {
+    "name": "F257",
+    "semester": "",
+    "created_at": "2026-08-22T16:25:11.879Z"
+  }
+},
+{
+  "model": "academics.studentsectionmembership",
+  "pk": 1,
+  "fields": {
+    "student": [
+      "student1"
+    ],
+    "section": 1,
+    "is_active": true,
+    "assigned_at": "2026-08-22T16:25:11.883Z",
+    "unassigned_at": null
+  }
+},
+{
+  "model": "academics.studentsectionmembership",
+  "pk": 2,
+  "fields": {
+    "student": [
+      "student2"
+    ],
+    "section": 2,
+    "is_active": true,
+    "assigned_at": "2026-08-22T16:25:11.887Z",
+    "unassigned_at": null
+  }
+},
+{
+  "model": "academics.studentsectionmembership",
+  "pk": 3,
+  "fields": {
+    "student": [
+      "student"
+    ],
+    "section": 1,
+    "is_active": true,
+    "assigned_at": "2026-08-23T11:19:47.969Z",
+    "unassigned_at": null
+  }
+},
+{
+  "model": "academics.teachinggroup",
+  "pk": 1,
+  "fields": {
+    "name": "Combined Lecture F251 + F255",
+    "created_at": "2026-08-22T16:25:11.899Z"
+  }
+},
+{
+  "model": "academics.teachinggroup",
+  "pk": 2,
+  "fields": {
+    "name": "Data Structures — F251",
+    "created_at": "2026-08-23T11:19:47.963Z"
+  }
+},
+{
+  "model": "academics.teachinggroupsection",
+  "pk": 1,
+  "fields": {
+    "teaching_group": 1,
+    "section": 1,
+    "added_at": "2026-08-22T16:25:11.902Z"
+  }
+},
+{
+  "model": "academics.teachinggroupsection",
+  "pk": 2,
+  "fields": {
+    "teaching_group": 1,
+    "section": 2,
+    "added_at": "2026-08-22T16:25:11.902Z"
+  }
+},
+{
+  "model": "academics.teachinggroupsection",
+  "pk": 3,
+  "fields": {
+    "teaching_group": 2,
+    "section": 1,
+    "added_at": "2026-08-23T11:19:47.966Z"
+  }
+},
+{
+  "model": "academics.routine",
+  "pk": 1,
+  "fields": {
+    "teacher": [
+      "teacher"
+    ],
+    "subject": 1,
+    "teaching_group": 1,
+    "weekday": 7,
+    "start_time": "08:00:00",
+    "end_time": "23:59:00",
+    "is_active": true
+  }
+},
+{
+  "model": "academics.routine",
+  "pk": 2,
+  "fields": {
+    "teacher": [
+      "professor"
+    ],
+    "subject": 1,
+    "teaching_group": 2,
+    "weekday": 1,
+    "start_time": "11:00:00",
+    "end_time": "23:59:59",
+    "is_active": true
+  }
+},
+{
+  "model": "academics.routine",
+  "pk": 3,
+  "fields": {
+    "teacher": [
+      "teacher"
+    ],
+    "subject": 1,
+    "teaching_group": 2,
+    "weekday": 7,
+    "start_time": "00:00:00",
+    "end_time": "23:59:59",
+    "is_active": true
+  }
+},
+{
+  "model": "academics.routine",
+  "pk": 4,
+  "fields": {
+    "teacher": [
+      "teacher"
+    ],
+    "subject": 1,
+    "teaching_group": 2,
+    "weekday": 7,
+    "start_time": "19:00:00",
+    "end_time": "20:00:00",
+    "is_active": true
+  }
+},
+{
+  "model": "academics.routine",
+  "pk": 5,
+  "fields": {
+    "teacher": [
+      "teacher"
+    ],
+    "subject": 1,
+    "teaching_group": 1,
+    "weekday": 1,
+    "start_time": "00:00:00",
+    "end_time": "23:59:00",
+    "is_active": true
+  }
+},
+{
+  "model": "academics.routine",
+  "pk": 6,
+  "fields": {
+    "teacher": [
+      "teacher"
+    ],
+    "subject": 2,
+    "teaching_group": 1,
+    "weekday": 2,
+    "start_time": "00:00:00",
+    "end_time": "23:59:00",
+    "is_active": true
+  }
+},
+{
+  "model": "academics.routine",
+  "pk": 7,
+  "fields": {
+    "teacher": [
+      "teacher"
+    ],
+    "subject": 1,
+    "teaching_group": 2,
+    "weekday": 3,
+    "start_time": "12:00:00",
+    "end_time": "23:59:00",
+    "is_active": true
+  }
+},
+{
+  "model": "academics.routine",
+  "pk": 8,
+  "fields": {
+    "teacher": [
+      "teacher"
+    ],
+    "subject": 1,
+    "teaching_group": 2,
+    "weekday": 3,
+    "start_time": "12:00:00",
+    "end_time": "23:59:00",
+    "is_active": true
+  }
+},
+{
+  "model": "academics.routine",
+  "pk": 9,
+  "fields": {
+    "teacher": [
+      "rajkurmi888@gmail.com"
+    ],
+    "subject": 1,
+    "teaching_group": 1,
+    "weekday": 3,
+    "start_time": "12:00:00",
+    "end_time": "23:59:00",
+    "is_active": true
+  }
+},
+{
+  "model": "academics.routine",
+  "pk": 10,
+  "fields": {
+    "teacher": [
+      "professor"
+    ],
+    "subject": 2,
+    "teaching_group": 2,
+    "weekday": 3,
+    "start_time": "10:00:00",
+    "end_time": "23:00:00",
+    "is_active": true
+  }
+},
+{
+  "model": "academics.routine",
+  "pk": 11,
+  "fields": {
+    "teacher": [
+      "teacher"
+    ],
+    "subject": 3,
+    "teaching_group": 2,
+    "weekday": 3,
+    "start_time": "01:00:00",
+    "end_time": "23:59:00",
+    "is_active": true
+  }
+},
+{
+  "model": "academics.routine",
+  "pk": 12,
+  "fields": {
+    "teacher": [
+      "rajkurmi888@gmail.com"
+    ],
+    "subject": 3,
+    "teaching_group": 1,
+    "weekday": 1,
+    "start_time": "13:00:00",
+    "end_time": "23:59:00",
+    "is_active": true
+  }
+},
+{
+  "model": "academics.routine",
+  "pk": 13,
+  "fields": {
+    "teacher": [
+      "professor"
+    ],
+    "subject": 2,
+    "teaching_group": 1,
+    "weekday": 3,
+    "start_time": "01:26:00",
+    "end_time": "23:59:00",
+    "is_active": true
+  }
+},
+{
+  "model": "academics.attendancesession",
+  "pk": 1,
+  "fields": {
+    "routine": 1,
+    "teacher": [
+      "teacher"
+    ],
+    "date": "2026-08-23",
+    "start_time": "2026-08-23T13:26:40.881Z",
+    "end_time": null,
+    "teacher_lat": 27.685996,
+    "teacher_lon": 85.276145,
+    "is_active": false,
+    "config_snapshot": {
+      "id": 1,
+      "gps_radius_meters": 100,
+      "qr_expiry_seconds": 15,
+      "require_device_binding": true,
+      "require_network_verification": false,
+      "require_gps_verification": true
+    }
+  }
+},
+{
+  "model": "academics.attendancesession",
+  "pk": 2,
+  "fields": {
+    "routine": 1,
+    "teacher": [
+      "teacher"
+    ],
+    "date": "2026-08-23",
+    "start_time": "2026-08-23T13:28:32.188Z",
+    "end_time": null,
+    "teacher_lat": 27.68604867892578,
+    "teacher_lon": 85.27614934483891,
+    "is_active": false,
+    "config_snapshot": {
+      "id": 1,
+      "gps_radius_meters": 100,
+      "qr_expiry_seconds": 15,
+      "require_device_binding": true,
+      "require_network_verification": false,
+      "require_gps_verification": true
+    }
+  }
+},
+{
+  "model": "academics.attendancesession",
+  "pk": 3,
+  "fields": {
+    "routine": 1,
+    "teacher": [
+      "teacher"
+    ],
+    "date": "2026-08-23",
+    "start_time": "2026-08-23T13:29:45.805Z",
+    "end_time": null,
+    "teacher_lat": 27.686000318129587,
+    "teacher_lon": 85.27614631346951,
+    "is_active": false,
+    "config_snapshot": {
+      "id": 1,
+      "gps_radius_meters": 100,
+      "qr_expiry_seconds": 15,
+      "require_device_binding": true,
+      "require_network_verification": false,
+      "require_gps_verification": true
+    }
+  }
+},
+{
+  "model": "academics.attendancesession",
+  "pk": 4,
+  "fields": {
+    "routine": 1,
+    "teacher": [
+      "teacher"
+    ],
+    "date": "2026-08-23",
+    "start_time": "2026-08-23T14:55:28.810Z",
+    "end_time": null,
+    "teacher_lat": 27.686013555608614,
+    "teacher_lon": 85.27612862671035,
+    "is_active": false,
+    "config_snapshot": {
+      "id": 1,
+      "gps_radius_meters": 100,
+      "qr_expiry_seconds": 15,
+      "require_device_binding": true,
+      "require_network_verification": false,
+      "require_gps_verification": true
+    }
+  }
+},
+{
+  "model": "academics.attendancesession",
+  "pk": 5,
+  "fields": {
+    "routine": 1,
+    "teacher": [
+      "teacher"
+    ],
+    "date": "2026-08-23",
+    "start_time": "2026-08-23T16:04:57.354Z",
+    "end_time": null,
+    "teacher_lat": 27.68601023619098,
+    "teacher_lon": 85.27613178822895,
+    "is_active": false,
+    "config_snapshot": {
+      "id": 1,
+      "gps_radius_meters": 100,
+      "qr_expiry_seconds": 15,
+      "require_device_binding": true,
+      "require_network_verification": false,
+      "require_gps_verification": true
+    }
+  }
+},
+{
+  "model": "academics.attendancesession",
+  "pk": 6,
+  "fields": {
+    "routine": 5,
+    "teacher": [
+      "teacher"
+    ],
+    "date": "2026-08-24",
+    "start_time": "2026-08-24T10:51:30.762Z",
+    "end_time": null,
+    "teacher_lat": 27.68751146289894,
+    "teacher_lon": 85.33485015760711,
+    "is_active": false,
+    "config_snapshot": {
+      "id": 1,
+      "gps_radius_meters": 40,
+      "qr_expiry_seconds": 999,
+      "require_device_binding": true,
+      "require_network_verification": false,
+      "require_gps_verification": true
+    }
+  }
+},
+{
+  "model": "academics.attendancesession",
+  "pk": 7,
+  "fields": {
+    "routine": 6,
+    "teacher": [
+      "teacher"
+    ],
+    "date": "2026-08-25",
+    "start_time": "2026-08-25T04:40:33.757Z",
+    "end_time": null,
+    "teacher_lat": 27.687567950000005,
+    "teacher_lon": 85.33415591666666,
+    "is_active": false,
+    "config_snapshot": {
+      "id": 1,
+      "gps_radius_meters": 40,
+      "qr_expiry_seconds": 999,
+      "require_device_binding": true,
+      "require_network_verification": false,
+      "require_gps_verification": true
+    }
+  }
+},
+{
+  "model": "academics.attendancesession",
+  "pk": 8,
+  "fields": {
+    "routine": 7,
+    "teacher": [
+      "teacher"
+    ],
+    "date": "2026-08-26",
+    "start_time": "2026-08-26T06:19:45.993Z",
+    "end_time": "2026-08-26T06:21:24.936Z",
+    "teacher_lat": 27.6875193652847,
+    "teacher_lon": 85.33485538732651,
+    "is_active": false,
+    "config_snapshot": {
+      "id": 1,
+      "gps_radius_meters": 40,
+      "qr_expiry_seconds": 999,
+      "require_device_binding": true,
+      "require_network_verification": false,
+      "require_gps_verification": true
+    }
+  }
+},
+{
+  "model": "academics.attendancesession",
+  "pk": 9,
+  "fields": {
+    "routine": 10,
+    "teacher": [
+      "professor"
+    ],
+    "date": "2026-08-26",
+    "start_time": "2026-08-26T07:43:11.761Z",
+    "end_time": "2026-08-26T07:54:43.022Z",
+    "teacher_lat": 27.68746473211467,
+    "teacher_lon": 85.33486011279265,
+    "is_active": false,
+    "config_snapshot": {
+      "id": 1,
+      "gps_radius_meters": 40,
+      "qr_expiry_seconds": 999,
+      "require_device_binding": true,
+      "require_network_verification": false,
+      "require_gps_verification": true
+    }
+  }
+},
+{
+  "model": "academics.attendancerecord",
+  "pk": 1,
+  "fields": {
+    "session": 4,
+    "student": [
+      "student"
+    ],
+    "timestamp": "2026-08-23T15:54:40.499Z",
+    "student_lat": 27.686265,
+    "student_lon": 85.2756964,
+    "distance_meters": 50.92117072320108,
+    "device_used": 1,
+    "ip_address": "192.168.0.102",
+    "status": "PRESENT",
+    "method": "QR",
+    "marked_by": null,
+    "reason": ""
+  }
+},
+{
+  "model": "academics.attendancerecord",
+  "pk": 2,
+  "fields": {
+    "session": 5,
+    "student": [
+      "student1"
+    ],
+    "timestamp": "2026-08-24T10:45:11.546Z",
+    "student_lat": null,
+    "student_lon": null,
+    "distance_meters": null,
+    "device_used": null,
+    "ip_address": null,
+    "status": "PRESENT",
+    "method": "MANUAL",
+    "marked_by": [
+      "admin"
+    ],
+    "reason": ""
+  }
+},
+{
+  "model": "academics.attendancerecord",
+  "pk": 3,
+  "fields": {
+    "session": 5,
+    "student": [
+      "student2"
+    ],
+    "timestamp": "2026-08-24T10:45:14.083Z",
+    "student_lat": null,
+    "student_lon": null,
+    "distance_meters": null,
+    "device_used": null,
+    "ip_address": null,
+    "status": "PRESENT",
+    "method": "MANUAL",
+    "marked_by": [
+      "admin"
+    ],
+    "reason": ""
+  }
+},
+{
+  "model": "academics.attendancerecord",
+  "pk": 4,
+  "fields": {
+    "session": 6,
+    "student": [
+      "student"
+    ],
+    "timestamp": "2026-08-24T10:53:02.079Z",
+    "student_lat": 27.687577,
+    "student_lon": 85.3347571,
+    "distance_meters": 11.707301648542673,
+    "device_used": 2,
+    "ip_address": "192.168.137.168",
+    "status": "PRESENT",
+    "method": "QR",
+    "marked_by": null,
+    "reason": ""
+  }
+},
+{
+  "model": "academics.attendancerecord",
+  "pk": 5,
+  "fields": {
+    "session": 7,
+    "student": [
+      "student"
+    ],
+    "timestamp": "2026-08-25T04:45:17.259Z",
+    "student_lat": 27.68754156376672,
+    "student_lon": 85.33420010237721,
+    "distance_meters": 5.24752100446655,
+    "device_used": 4,
+    "ip_address": "127.0.0.1",
+    "status": "PRESENT",
+    "method": "QR",
+    "marked_by": null,
+    "reason": ""
+  }
+},
+{
+  "model": "academics.attendancerecord",
+  "pk": 6,
+  "fields": {
+    "session": 7,
+    "student": [
+      "student1"
+    ],
+    "timestamp": "2026-08-25T04:46:43.580Z",
+    "student_lat": null,
+    "student_lon": null,
+    "distance_meters": null,
+    "device_used": null,
+    "ip_address": null,
+    "status": "PRESENT",
+    "method": "MANUAL",
+    "marked_by": [
+      "teacher"
+    ],
+    "reason": ""
+  }
+},
+{
+  "model": "academics.attendancerecord",
+  "pk": 7,
+  "fields": {
+    "session": 7,
+    "student": [
+      "student2"
+    ],
+    "timestamp": "2026-08-26T06:04:21.206Z",
+    "student_lat": null,
+    "student_lon": null,
+    "distance_meters": null,
+    "device_used": null,
+    "ip_address": null,
+    "status": "PRESENT",
+    "method": "MANUAL",
+    "marked_by": [
+      "admin"
+    ],
+    "reason": ""
+  }
+},
+{
+  "model": "academics.attendancerecord",
+  "pk": 9,
+  "fields": {
+    "session": 8,
+    "student": [
+      "student"
+    ],
+    "timestamp": "2026-08-26T06:21:49.728Z",
+    "student_lat": null,
+    "student_lon": null,
+    "distance_meters": null,
+    "device_used": null,
+    "ip_address": null,
+    "status": "PRESENT",
+    "method": "MANUAL",
+    "marked_by": [
+      "teacher"
+    ],
+    "reason": ""
+  }
+},
+{
+  "model": "academics.attendancerecord",
+  "pk": 10,
+  "fields": {
+    "session": 9,
+    "student": [
+      "student"
+    ],
+    "timestamp": "2026-08-26T07:50:08.377Z",
+    "student_lat": 27.687595,
+    "student_lon": 85.3347769,
+    "distance_meters": 16.64180825018794,
+    "device_used": 5,
+    "ip_address": "10.188.42.232",
+    "status": "PRESENT",
+    "method": "QR",
+    "marked_by": null,
+    "reason": ""
+  }
+},
+{
+  "model": "academics.attendancerecord",
+  "pk": 12,
+  "fields": {
+    "session": 8,
+    "student": [
+      "student1"
+    ],
+    "timestamp": "2026-08-27T06:34:37.246Z",
+    "student_lat": null,
+    "student_lon": null,
+    "distance_meters": null,
+    "device_used": null,
+    "ip_address": null,
+    "status": "PRESENT",
+    "method": "MANUAL",
+    "marked_by": [
+      "teacher"
+    ],
+    "reason": ""
+  }
+},
+{
+  "model": "academics.dataimportjob",
+  "pk": 1,
+  "fields": {
+    "import_type": "STUDENT",
+    "status": "PENDING_MAPPING",
+    "file": "imports/techspire_meeting_intro.xlsx",
+    "mapping_config": null,
+    "error_log": null,
+    "created_at": "2026-08-23T10:16:25.736Z",
+    "created_by": [
+      "admin"
+    ]
+  }
+},
+{
+  "model": "academics.dataimportjob",
+  "pk": 2,
+  "fields": {
+    "import_type": "TEACHER",
+    "status": "PENDING_MAPPING",
+    "file": "imports/techspire_meeting_intro_fM53ZFf.xlsx",
+    "mapping_config": null,
+    "error_log": null,
+    "created_at": "2026-08-23T10:45:18.591Z",
+    "created_by": [
+      "admin"
+    ]
+  }
+},
+{
+  "model": "academics.dataimportjob",
+  "pk": 3,
+  "fields": {
+    "import_type": "ROUTINE",
+    "status": "PENDING_MAPPING",
+    "file": "imports/techspire_meeting_intro_GTUxNsP.xlsx",
+    "mapping_config": null,
+    "error_log": null,
+    "created_at": "2026-08-23T10:47:07.690Z",
+    "created_by": [
+      "admin"
+    ]
+  }
+},
+{
+  "model": "academics.dataimportjob",
+  "pk": 4,
+  "fields": {
+    "import_type": "STUDENT",
+    "status": "PENDING_MAPPING",
+    "file": "imports/techspire_meeting_intro_bbDQbjI.xlsx",
+    "mapping_config": null,
+    "error_log": null,
+    "created_at": "2026-08-24T06:04:52.550Z",
+    "created_by": [
+      "admin"
+    ]
+  }
+},
+{
+  "model": "academics.dataimportjob",
+  "pk": 5,
+  "fields": {
+    "import_type": "TEACHER",
+    "status": "PENDING_MAPPING",
+    "file": "imports/techspire_meeting_intro.xlsx",
+    "mapping_config": null,
+    "error_log": null,
+    "created_at": "2026-08-26T06:10:57.754Z",
+    "created_by": [
+      "admin"
+    ]
+  }
+},
+{
+  "model": "academics.dataimportjob",
+  "pk": 6,
+  "fields": {
+    "import_type": "STUDENT",
+    "status": "PENDING_MAPPING",
+    "file": "imports/techspire_meeting_intro_spsEOi5.xlsx",
+    "mapping_config": null,
+    "error_log": null,
+    "created_at": "2026-08-26T07:32:31.361Z",
+    "created_by": [
+      "admin"
+    ]
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 1,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "rajkurm8@gmail.com"
+    ],
+    "target_model": "User",
+    "target_id": 5,
+    "timestamp": "2026-08-22T19:43:58.673Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 2,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-22T19:51:41.179Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 3,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-22T19:54:25.536Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 4,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-22T19:55:17.494Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 5,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-23T06:56:01.866Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 6,
+  "fields": {
+    "action": "ROUTINE_UPDATED",
+    "user": [
+      "admin"
+    ],
+    "target_model": "Routine",
+    "target_id": 1,
+    "timestamp": "2026-08-23T08:14:54.150Z",
+    "details": {
+      "subject": "CS201"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 7,
+  "fields": {
+    "action": "ROUTINE_UPDATED",
+    "user": [
+      "admin"
+    ],
+    "target_model": "Routine",
+    "target_id": 1,
+    "timestamp": "2026-08-23T08:15:02.544Z",
+    "details": {
+      "subject": "CS201"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 8,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-23T10:13:53.214Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 9,
+  "fields": {
+    "action": "SETTINGS_UPDATED",
+    "user": [
+      "admin"
+    ],
+    "target_model": "SystemSetting",
+    "target_id": 1,
+    "timestamp": "2026-08-23T10:15:11.440Z",
+    "details": {
+      "gps_radius_meters": 100,
+      "qr_expiry_seconds": 15,
+      "require_device_binding": true,
+      "require_network_verification": true,
+      "require_gps_verification": true
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 10,
+  "fields": {
+    "action": "SETTINGS_UPDATED",
+    "user": [
+      "admin"
+    ],
+    "target_model": "SystemSetting",
+    "target_id": 1,
+    "timestamp": "2026-08-23T10:15:21.929Z",
+    "details": {
+      "gps_radius_meters": 100,
+      "qr_expiry_seconds": 15,
+      "require_device_binding": true,
+      "require_network_verification": false,
+      "require_gps_verification": true
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 11,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-23T10:42:48.985Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 12,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-23T11:21:51.506Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 13,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-23T11:22:32.206Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 14,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-23T11:23:07.723Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 15,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-23T13:23:57.095Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 16,
+  "fields": {
+    "action": "ROUTINE_CREATED",
+    "user": [
+      "admin"
+    ],
+    "target_model": "Routine",
+    "target_id": 4,
+    "timestamp": "2026-08-23T13:25:05.353Z",
+    "details": {
+      "subject": "CS201"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 17,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-23T13:25:23.269Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 18,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-23T13:25:50.903Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 19,
+  "fields": {
+    "action": "SESSION_STARTED",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceSession",
+    "target_id": 1,
+    "timestamp": "2026-08-23T13:26:40.887Z",
+    "details": {
+      "routine_id": 1
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 20,
+  "fields": {
+    "action": "SESSION_STARTED",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceSession",
+    "target_id": 1,
+    "timestamp": "2026-08-23T13:26:40.895Z",
+    "details": {
+      "lat": 27.685996,
+      "lon": 85.276145
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 21,
+  "fields": {
+    "action": "SESSION_ENDED",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceSession",
+    "target_id": 1,
+    "timestamp": "2026-08-23T13:27:35.461Z",
+    "details": {
+      "records_count": 0
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 22,
+  "fields": {
+    "action": "SESSION_STARTED",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceSession",
+    "target_id": 2,
+    "timestamp": "2026-08-23T13:28:32.195Z",
+    "details": {
+      "routine_id": 1
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 23,
+  "fields": {
+    "action": "SESSION_STARTED",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceSession",
+    "target_id": 2,
+    "timestamp": "2026-08-23T13:28:32.200Z",
+    "details": {
+      "lat": 27.68604867892578,
+      "lon": 85.27614934483891
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 24,
+  "fields": {
+    "action": "SESSION_ENDED",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceSession",
+    "target_id": 2,
+    "timestamp": "2026-08-23T13:28:40.756Z",
+    "details": {
+      "records_count": 0
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 25,
+  "fields": {
+    "action": "SESSION_STARTED",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceSession",
+    "target_id": 3,
+    "timestamp": "2026-08-23T13:29:45.812Z",
+    "details": {
+      "routine_id": 1
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 26,
+  "fields": {
+    "action": "SESSION_STARTED",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceSession",
+    "target_id": 3,
+    "timestamp": "2026-08-23T13:29:45.821Z",
+    "details": {
+      "lat": 27.686000318129587,
+      "lon": 85.27614631346951
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 27,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-23T13:30:26.945Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 28,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "student"
+    ],
+    "target_model": "User",
+    "target_id": 8,
+    "timestamp": "2026-08-23T13:32:49.223Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 29,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "student"
+    ],
+    "target_model": "User",
+    "target_id": 8,
+    "timestamp": "2026-08-23T13:34:41.820Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 30,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-23T13:35:39.033Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 31,
+  "fields": {
+    "action": "SESSION_ENDED",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceSession",
+    "target_id": 3,
+    "timestamp": "2026-08-23T14:54:08.642Z",
+    "details": {
+      "records_count": 0
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 32,
+  "fields": {
+    "action": "SESSION_STARTED",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceSession",
+    "target_id": 4,
+    "timestamp": "2026-08-23T14:55:28.820Z",
+    "details": {
+      "routine_id": 1
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 33,
+  "fields": {
+    "action": "SESSION_STARTED",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceSession",
+    "target_id": 4,
+    "timestamp": "2026-08-23T14:55:28.827Z",
+    "details": {
+      "lat": 27.686013555608614,
+      "lon": 85.27612862671035
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 34,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "student"
+    ],
+    "target_model": "User",
+    "target_id": 8,
+    "timestamp": "2026-08-23T15:49:49.616Z",
+    "details": {
+      "ip_address": "192.168.0.102"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 35,
+  "fields": {
+    "action": "DEVICE_REGISTERED",
+    "user": [
+      "student"
+    ],
+    "target_model": "Device",
+    "target_id": 1,
+    "timestamp": "2026-08-23T15:54:20.357Z",
+    "details": {
+      "raw_token_issued": true
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 36,
+  "fields": {
+    "action": "ATTENDANCE_CHECKIN",
+    "user": [
+      "student"
+    ],
+    "target_model": "AttendanceRecord",
+    "target_id": 1,
+    "timestamp": "2026-08-23T15:54:40.506Z",
+    "details": {
+      "distance": 50.92117072320108,
+      "ip": "192.168.0.102"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 37,
+  "fields": {
+    "action": "SESSION_ENDED",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceSession",
+    "target_id": 4,
+    "timestamp": "2026-08-23T15:56:38.058Z",
+    "details": {
+      "records_count": 1
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 38,
+  "fields": {
+    "action": "SESSION_STARTED",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceSession",
+    "target_id": 5,
+    "timestamp": "2026-08-23T16:04:57.361Z",
+    "details": {
+      "routine_id": 1
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 39,
+  "fields": {
+    "action": "SESSION_STARTED",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceSession",
+    "target_id": 5,
+    "timestamp": "2026-08-23T16:04:57.368Z",
+    "details": {
+      "lat": 27.68601023619098,
+      "lon": 85.27613178822895
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 40,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-23T16:17:00.105Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 41,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-23T16:17:18.778Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 42,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-24T05:17:05.000Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 43,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "student"
+    ],
+    "target_model": "User",
+    "target_id": 8,
+    "timestamp": "2026-08-24T05:17:35.459Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 44,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "student"
+    ],
+    "target_model": "User",
+    "target_id": 8,
+    "timestamp": "2026-08-24T06:01:49.414Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 45,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-24T06:04:39.198Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 46,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-24T06:11:04.275Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 47,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-24T06:11:29.135Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 48,
+  "fields": {
+    "action": "ROUTINE_UPDATED",
+    "user": [
+      "admin"
+    ],
+    "target_model": "Routine",
+    "target_id": 2,
+    "timestamp": "2026-08-24T06:12:13.511Z",
+    "details": {
+      "subject": "CS201"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 49,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-24T06:12:15.527Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 50,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-24T06:12:39.382Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 51,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-24T10:34:18.311Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 52,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "student"
+    ],
+    "target_model": "User",
+    "target_id": 8,
+    "timestamp": "2026-08-24T10:34:58.602Z",
+    "details": {
+      "ip_address": "192.168.137.168"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 53,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "student"
+    ],
+    "target_model": "User",
+    "target_id": 8,
+    "timestamp": "2026-08-24T10:36:48.101Z",
+    "details": {
+      "ip_address": "192.168.137.168"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 54,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "student"
+    ],
+    "target_model": "User",
+    "target_id": 8,
+    "timestamp": "2026-08-24T10:43:13.187Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 55,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-24T10:44:47.326Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 56,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-24T10:44:54.417Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 57,
+  "fields": {
+    "action": "ATTENDANCE_MANUAL_MARK",
+    "user": [
+      "admin"
+    ],
+    "target_model": "AttendanceRecord",
+    "target_id": 2,
+    "timestamp": "2026-08-24T10:45:11.553Z",
+    "details": {
+      "session_id": 5,
+      "student_id": 3,
+      "reason": ""
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 58,
+  "fields": {
+    "action": "ATTENDANCE_MANUAL_MARK",
+    "user": [
+      "admin"
+    ],
+    "target_model": "AttendanceRecord",
+    "target_id": 3,
+    "timestamp": "2026-08-24T10:45:14.090Z",
+    "details": {
+      "session_id": 5,
+      "student_id": 4,
+      "reason": ""
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 59,
+  "fields": {
+    "action": "SETTINGS_UPDATED",
+    "user": [
+      "admin"
+    ],
+    "target_model": "SystemSetting",
+    "target_id": 1,
+    "timestamp": "2026-08-24T10:45:55.685Z",
+    "details": {
+      "gps_radius_meters": 40,
+      "qr_expiry_seconds": 999,
+      "require_device_binding": true,
+      "require_network_verification": false,
+      "require_gps_verification": true
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 60,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-24T10:46:32.573Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 61,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-24T10:47:59.362Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 62,
+  "fields": {
+    "action": "SESSION_ENDED",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceSession",
+    "target_id": 5,
+    "timestamp": "2026-08-24T10:48:13.638Z",
+    "details": {
+      "records_count": 2
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 63,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "student"
+    ],
+    "target_model": "User",
+    "target_id": 8,
+    "timestamp": "2026-08-24T10:48:38.096Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 64,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-24T10:48:48.272Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 65,
+  "fields": {
+    "action": "ROUTINE_CREATED",
+    "user": [
+      "admin"
+    ],
+    "target_model": "Routine",
+    "target_id": 5,
+    "timestamp": "2026-08-24T10:50:18.730Z",
+    "details": {
+      "subject": "CS201"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 66,
+  "fields": {
+    "action": "SESSION_STARTED",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceSession",
+    "target_id": 6,
+    "timestamp": "2026-08-24T10:51:30.769Z",
+    "details": {
+      "routine_id": 5
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 67,
+  "fields": {
+    "action": "SESSION_STARTED",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceSession",
+    "target_id": 6,
+    "timestamp": "2026-08-24T10:51:30.775Z",
+    "details": {
+      "lat": 27.68751146289894,
+      "lon": 85.33485015760711
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 68,
+  "fields": {
+    "action": "DEVICE_REVOKED",
+    "user": [
+      "student"
+    ],
+    "target_model": "Device",
+    "target_id": 1,
+    "timestamp": "2026-08-24T10:52:58.873Z",
+    "details": {
+      "revoked_by_reset": true
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 69,
+  "fields": {
+    "action": "DEVICE_REGISTERED",
+    "user": [
+      "student"
+    ],
+    "target_model": "Device",
+    "target_id": 2,
+    "timestamp": "2026-08-24T10:53:00.467Z",
+    "details": {
+      "raw_token_issued": true
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 70,
+  "fields": {
+    "action": "ATTENDANCE_CHECKIN",
+    "user": [
+      "student"
+    ],
+    "target_model": "AttendanceRecord",
+    "target_id": 4,
+    "timestamp": "2026-08-24T10:53:02.085Z",
+    "details": {
+      "distance": 11.707301648542673,
+      "ip": "192.168.137.168"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 71,
+  "fields": {
+    "action": "SESSION_ENDED",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceSession",
+    "target_id": 6,
+    "timestamp": "2026-08-24T10:53:54.828Z",
+    "details": {
+      "records_count": 1
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 72,
+  "fields": {
+    "action": "SESSION_REOPENED",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceSession",
+    "target_id": 6,
+    "timestamp": "2026-08-24T10:54:08.256Z",
+    "details": {
+      "routine_id": 5
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 73,
+  "fields": {
+    "action": "SESSION_STARTED",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceSession",
+    "target_id": 6,
+    "timestamp": "2026-08-24T10:54:08.261Z",
+    "details": {
+      "lat": 27.687531795385016,
+      "lon": 85.33485686506262
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 74,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "student"
+    ],
+    "target_model": "User",
+    "target_id": 8,
+    "timestamp": "2026-08-24T10:56:39.525Z",
+    "details": {
+      "ip_address": "192.168.137.168"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 75,
+  "fields": {
+    "action": "DEVICE_REVOKED",
+    "user": [
+      "student"
+    ],
+    "target_model": "Device",
+    "target_id": 2,
+    "timestamp": "2026-08-24T10:56:44.889Z",
+    "details": {
+      "revoked_by_reset": true
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 76,
+  "fields": {
+    "action": "DEVICE_REGISTERED",
+    "user": [
+      "student"
+    ],
+    "target_model": "Device",
+    "target_id": 3,
+    "timestamp": "2026-08-24T10:56:46.378Z",
+    "details": {
+      "raw_token_issued": true
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 77,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-24T10:57:52.688Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 78,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "student"
+    ],
+    "target_model": "User",
+    "target_id": 8,
+    "timestamp": "2026-08-24T10:58:27.742Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 79,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "student"
+    ],
+    "target_model": "User",
+    "target_id": 8,
+    "timestamp": "2026-08-24T11:03:27.874Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 80,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-24T11:03:58.429Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 81,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-24T11:06:58.208Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 82,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-24T11:07:10.578Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 83,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-24T11:11:18.386Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 84,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-24T11:11:41.093Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 85,
+  "fields": {
+    "action": "SESSION_ENDED",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceSession",
+    "target_id": 6,
+    "timestamp": "2026-08-24T11:14:31.856Z",
+    "details": {
+      "records_count": 1
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 86,
+  "fields": {
+    "action": "SESSION_ENDED",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceSession",
+    "target_id": 6,
+    "timestamp": "2026-08-24T11:14:54.307Z",
+    "details": {
+      "records_count": 1
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 87,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-24T11:16:00.890Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 88,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "student"
+    ],
+    "target_model": "User",
+    "target_id": 8,
+    "timestamp": "2026-08-24T11:16:10.478Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 89,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "student"
+    ],
+    "target_model": "User",
+    "target_id": 8,
+    "timestamp": "2026-08-24T11:17:35.560Z",
+    "details": {
+      "ip_address": "192.168.137.168"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 90,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "student"
+    ],
+    "target_model": "User",
+    "target_id": 8,
+    "timestamp": "2026-08-24T11:17:57.352Z",
+    "details": {
+      "ip_address": "192.168.137.168"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 91,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-24T11:19:28.879Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 92,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-25T04:33:02.520Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 93,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-25T04:33:21.050Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 94,
+  "fields": {
+    "action": "ROUTINE_CREATED",
+    "user": [
+      "admin"
+    ],
+    "target_model": "Routine",
+    "target_id": 6,
+    "timestamp": "2026-08-25T04:35:00.856Z",
+    "details": {
+      "subject": "CS301"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 95,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-25T04:35:11.639Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 96,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-25T04:35:20.146Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 97,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "student"
+    ],
+    "target_model": "User",
+    "target_id": 8,
+    "timestamp": "2026-08-25T04:35:40.902Z",
+    "details": {
+      "ip_address": "192.168.137.168"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 98,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "student"
+    ],
+    "target_model": "User",
+    "target_id": 8,
+    "timestamp": "2026-08-25T04:35:49.974Z",
+    "details": {
+      "ip_address": "192.168.137.168"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 99,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-25T04:36:28.375Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 100,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-25T04:36:37.180Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 101,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-25T04:37:32.638Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 102,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-25T04:38:17.079Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 103,
+  "fields": {
+    "action": "SESSION_STARTED",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceSession",
+    "target_id": 7,
+    "timestamp": "2026-08-25T04:40:33.764Z",
+    "details": {
+      "routine_id": 6
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 104,
+  "fields": {
+    "action": "SESSION_STARTED",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceSession",
+    "target_id": 7,
+    "timestamp": "2026-08-25T04:40:33.770Z",
+    "details": {
+      "lat": 27.687567950000005,
+      "lon": 85.33415591666666
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 105,
+  "fields": {
+    "action": "DEVICE_REVOKED",
+    "user": [
+      "student"
+    ],
+    "target_model": "Device",
+    "target_id": 3,
+    "timestamp": "2026-08-25T04:44:40.706Z",
+    "details": {
+      "revoked_by_reset": true
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 106,
+  "fields": {
+    "action": "DEVICE_REGISTERED",
+    "user": [
+      "student"
+    ],
+    "target_model": "Device",
+    "target_id": 4,
+    "timestamp": "2026-08-25T04:44:42.432Z",
+    "details": {
+      "raw_token_issued": true
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 107,
+  "fields": {
+    "action": "ATTENDANCE_CHECKIN",
+    "user": [
+      "student"
+    ],
+    "target_model": "AttendanceRecord",
+    "target_id": 5,
+    "timestamp": "2026-08-25T04:45:17.266Z",
+    "details": {
+      "distance": 5.24752100446655,
+      "ip": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 108,
+  "fields": {
+    "action": "SESSION_ENDED",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceSession",
+    "target_id": 7,
+    "timestamp": "2026-08-25T04:45:38.471Z",
+    "details": {
+      "records_count": 1
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 109,
+  "fields": {
+    "action": "ATTENDANCE_MANUAL_MARK",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceRecord",
+    "target_id": 6,
+    "timestamp": "2026-08-25T04:46:43.587Z",
+    "details": {
+      "session_id": 7,
+      "student_id": 3,
+      "reason": ""
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 110,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-25T07:47:49.910Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 111,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "student"
+    ],
+    "target_model": "User",
+    "target_id": 8,
+    "timestamp": "2026-08-25T07:48:22.467Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 112,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "student"
+    ],
+    "target_model": "User",
+    "target_id": 8,
+    "timestamp": "2026-08-25T08:12:03.940Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 113,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "student"
+    ],
+    "target_model": "User",
+    "target_id": 8,
+    "timestamp": "2026-08-25T08:14:16.379Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 114,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "student"
+    ],
+    "target_model": "User",
+    "target_id": 8,
+    "timestamp": "2026-08-25T08:37:11.932Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 115,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "student"
+    ],
+    "target_model": "User",
+    "target_id": 8,
+    "timestamp": "2026-08-25T08:37:37.246Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 116,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "student"
+    ],
+    "target_model": "User",
+    "target_id": 8,
+    "timestamp": "2026-08-25T08:41:21.748Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 117,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-25T08:47:45.727Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 118,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-25T08:47:52.129Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 119,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "student"
+    ],
+    "target_model": "User",
+    "target_id": 8,
+    "timestamp": "2026-08-25T08:48:06.299Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 120,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "student"
+    ],
+    "target_model": "User",
+    "target_id": 8,
+    "timestamp": "2026-08-25T09:30:53.095Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 121,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-25T09:31:23.493Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 122,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-25T09:31:26.442Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 123,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-25T09:31:56.267Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 124,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-26T05:54:21.703Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 125,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "student"
+    ],
+    "target_model": "User",
+    "target_id": 8,
+    "timestamp": "2026-08-26T05:54:34.785Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 126,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "student"
+    ],
+    "target_model": "User",
+    "target_id": 8,
+    "timestamp": "2026-08-26T05:55:05.189Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 127,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-26T06:01:00.547Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 128,
+  "fields": {
+    "action": "ATTENDANCE_MANUAL_MARK",
+    "user": [
+      "admin"
+    ],
+    "target_model": "AttendanceRecord",
+    "target_id": 7,
+    "timestamp": "2026-08-26T06:04:21.214Z",
+    "details": {
+      "session_id": 7,
+      "student_id": 4,
+      "status": "PRESENT",
+      "reason": ""
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 129,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-26T06:14:49.244Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 130,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-26T06:15:00.009Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 131,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-26T06:15:11.251Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 132,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-26T06:15:44.478Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 133,
+  "fields": {
+    "action": "ROUTINE_CREATED",
+    "user": [
+      "admin"
+    ],
+    "target_model": "Routine",
+    "target_id": 7,
+    "timestamp": "2026-08-26T06:17:12.171Z",
+    "details": {
+      "subject": "CS201"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 134,
+  "fields": {
+    "action": "ROUTINE_CREATED",
+    "user": [
+      "admin"
+    ],
+    "target_model": "Routine",
+    "target_id": 8,
+    "timestamp": "2026-08-26T06:17:12.202Z",
+    "details": {
+      "subject": "CS201"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 135,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-26T06:17:16.174Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 136,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-26T06:17:28.318Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 137,
+  "fields": {
+    "action": "SESSION_STARTED",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceSession",
+    "target_id": 8,
+    "timestamp": "2026-08-26T06:19:46.000Z",
+    "details": {
+      "routine_id": 7
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 138,
+  "fields": {
+    "action": "SESSION_ENDED",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceSession",
+    "target_id": 8,
+    "timestamp": "2026-08-26T06:21:24.944Z",
+    "details": {
+      "records_count": 0
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 139,
+  "fields": {
+    "action": "ATTENDANCE_MANUAL_MARK",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceRecord",
+    "target_id": 8,
+    "timestamp": "2026-08-26T06:21:47.356Z",
+    "details": {
+      "session_id": 8,
+      "student_id": 3,
+      "status": "PRESENT",
+      "reason": ""
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 140,
+  "fields": {
+    "action": "ATTENDANCE_MANUAL_MARK",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceRecord",
+    "target_id": 9,
+    "timestamp": "2026-08-26T06:21:49.735Z",
+    "details": {
+      "session_id": 8,
+      "student_id": 8,
+      "status": "PRESENT",
+      "reason": ""
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 141,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-26T07:08:06.894Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 142,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-26T07:10:11.387Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 143,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "student"
+    ],
+    "target_model": "User",
+    "target_id": 8,
+    "timestamp": "2026-08-26T07:10:51.683Z",
+    "details": {
+      "ip_address": "10.188.42.232"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 144,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-26T07:11:25.459Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 145,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-26T07:11:35.101Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 146,
+  "fields": {
+    "action": "ROUTINE_CREATED",
+    "user": [
+      "admin"
+    ],
+    "target_model": "Routine",
+    "target_id": 9,
+    "timestamp": "2026-08-26T07:27:26.191Z",
+    "details": {
+      "subject": "CS201"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 147,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-26T07:27:37.309Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 148,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-26T07:27:47.266Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 149,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-26T07:28:55.703Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 150,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "student"
+    ],
+    "target_model": "User",
+    "target_id": 8,
+    "timestamp": "2026-08-26T07:29:24.155Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 151,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "student"
+    ],
+    "target_model": "User",
+    "target_id": 8,
+    "timestamp": "2026-08-26T07:29:35.497Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 152,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-26T07:29:44.681Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 153,
+  "fields": {
+    "action": "ROUTINE_CREATED",
+    "user": [
+      "admin"
+    ],
+    "target_model": "Routine",
+    "target_id": 10,
+    "timestamp": "2026-08-26T07:31:45.316Z",
+    "details": {
+      "subject": "CS301"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 154,
+  "fields": {
+    "action": "SUBJECT_CREATED",
+    "user": [
+      "admin"
+    ],
+    "target_model": "Subject",
+    "target_id": 3,
+    "timestamp": "2026-08-26T07:33:27.322Z",
+    "details": {
+      "code": "abc"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 155,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-26T07:33:45.186Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 156,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-26T07:33:54.337Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 157,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-26T07:34:20.855Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 158,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-26T07:34:36.067Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 159,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-26T07:35:30.668Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 160,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-26T07:35:42.866Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 161,
+  "fields": {
+    "action": "ROUTINE_CREATED",
+    "user": [
+      "admin"
+    ],
+    "target_model": "Routine",
+    "target_id": 11,
+    "timestamp": "2026-08-26T07:36:47.665Z",
+    "details": {
+      "subject": "abc"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 162,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-26T07:36:54.061Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 163,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-26T07:37:20.502Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 164,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-26T07:37:43.335Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 165,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-26T07:37:56.658Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 166,
+  "fields": {
+    "action": "ROUTINE_CREATED",
+    "user": [
+      "admin"
+    ],
+    "target_model": "Routine",
+    "target_id": 12,
+    "timestamp": "2026-08-26T07:38:50.840Z",
+    "details": {
+      "subject": "abc"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 167,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-26T07:39:09.234Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 168,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "admin"
+    ],
+    "target_model": "User",
+    "target_id": 1,
+    "timestamp": "2026-08-26T07:40:48.900Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 169,
+  "fields": {
+    "action": "ROUTINE_CREATED",
+    "user": [
+      "admin"
+    ],
+    "target_model": "Routine",
+    "target_id": 13,
+    "timestamp": "2026-08-26T07:41:48.353Z",
+    "details": {
+      "subject": "CS301"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 170,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "professor"
+    ],
+    "target_model": "User",
+    "target_id": 7,
+    "timestamp": "2026-08-26T07:42:15.871Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 171,
+  "fields": {
+    "action": "SESSION_STARTED",
+    "user": [
+      "professor"
+    ],
+    "target_model": "AttendanceSession",
+    "target_id": 9,
+    "timestamp": "2026-08-26T07:43:11.945Z",
+    "details": {
+      "routine_id": 10
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 172,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "student"
+    ],
+    "target_model": "User",
+    "target_id": 8,
+    "timestamp": "2026-08-26T07:44:16.235Z",
+    "details": {
+      "ip_address": "10.188.42.63"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 173,
+  "fields": {
+    "action": "DEVICE_REVOKED",
+    "user": [
+      "student"
+    ],
+    "target_model": "Device",
+    "target_id": 4,
+    "timestamp": "2026-08-26T07:50:01.755Z",
+    "details": {
+      "revoked_by_reset": true
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 174,
+  "fields": {
+    "action": "DEVICE_REGISTERED",
+    "user": [
+      "student"
+    ],
+    "target_model": "Device",
+    "target_id": 5,
+    "timestamp": "2026-08-26T07:50:05.312Z",
+    "details": {
+      "raw_token_issued": true
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 175,
+  "fields": {
+    "action": "ATTENDANCE_CHECKIN",
+    "user": [
+      "student"
+    ],
+    "target_model": "AttendanceRecord",
+    "target_id": 10,
+    "timestamp": "2026-08-26T07:50:08.387Z",
+    "details": {
+      "distance": 16.64180825018794,
+      "ip": "10.188.42.232"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 176,
+  "fields": {
+    "action": "SESSION_ENDED",
+    "user": [
+      "professor"
+    ],
+    "target_model": "AttendanceSession",
+    "target_id": 9,
+    "timestamp": "2026-08-26T07:54:43.043Z",
+    "details": {
+      "records_count": 1
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 177,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "professor"
+    ],
+    "target_model": "User",
+    "target_id": 7,
+    "timestamp": "2026-08-26T07:54:58.058Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 178,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-27T05:03:50.753Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 179,
+  "fields": {
+    "action": "ATTENDANCE_MANUAL_REMOVED",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceRecord",
+    "target_id": 8,
+    "timestamp": "2026-08-27T06:34:27.542Z",
+    "details": {
+      "session_id": 8,
+      "student_id": 3
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 180,
+  "fields": {
+    "action": "ATTENDANCE_MANUAL_MARK",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceRecord",
+    "target_id": 11,
+    "timestamp": "2026-08-27T06:34:29.699Z",
+    "details": {
+      "session_id": 8,
+      "student_id": 3,
+      "status": "PRESENT",
+      "reason": ""
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 181,
+  "fields": {
+    "action": "ATTENDANCE_MANUAL_REMOVED",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceRecord",
+    "target_id": 11,
+    "timestamp": "2026-08-27T06:34:31.747Z",
+    "details": {
+      "session_id": 8,
+      "student_id": 3
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 182,
+  "fields": {
+    "action": "ATTENDANCE_MANUAL_MARK",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceRecord",
+    "target_id": 12,
+    "timestamp": "2026-08-27T06:34:37.253Z",
+    "details": {
+      "session_id": 8,
+      "student_id": 3,
+      "status": "PRESENT",
+      "reason": ""
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 183,
+  "fields": {
+    "action": "ATTENDANCE_STATUS_CHANGED",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceRecord",
+    "target_id": 12,
+    "timestamp": "2026-08-27T06:34:52.928Z",
+    "details": {
+      "session_id": 8,
+      "student_id": 3,
+      "from": "PRESENT",
+      "to": "LATE"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 184,
+  "fields": {
+    "action": "ATTENDANCE_STATUS_CHANGED",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "AttendanceRecord",
+    "target_id": 12,
+    "timestamp": "2026-08-27T06:34:56.348Z",
+    "details": {
+      "session_id": 8,
+      "student_id": 3,
+      "from": "LATE",
+      "to": "PRESENT"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 185,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-27T07:06:15.092Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 186,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "student"
+    ],
+    "target_model": "User",
+    "target_id": 8,
+    "timestamp": "2026-08-27T07:41:18.435Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 187,
+  "fields": {
+    "action": "USER_LOGOUT",
+    "user": [
+      "student"
+    ],
+    "target_model": "User",
+    "target_id": 8,
+    "timestamp": "2026-08-27T07:43:13.164Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.auditlog",
+  "pk": 188,
+  "fields": {
+    "action": "USER_LOGIN",
+    "user": [
+      "teacher"
+    ],
+    "target_model": "User",
+    "target_id": 2,
+    "timestamp": "2026-08-27T07:43:29.765Z",
+    "details": {
+      "ip_address": "127.0.0.1"
+    }
+  }
+},
+{
+  "model": "academics.leaverequest",
+  "pk": 1,
+  "fields": {
+    "student": [
+      "student"
+    ],
+    "reason_type": "SICK",
+    "num_days": 30,
+    "start_date": "2026-08-27",
+    "end_date": "2026-08-30",
+    "subject": null,
+    "description": "asdasdas",
+    "attachment": "",
+    "status": "PENDING",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "created_at": "2026-08-27T07:42:08.916Z"
+  }
+},
+{
+  "model": "academics.leaverequest",
+  "pk": 2,
+  "fields": {
+    "student": [
+      "student"
+    ],
+    "reason_type": "SICK",
+    "num_days": 30,
+    "start_date": "2026-08-27",
+    "end_date": "2026-09-27",
+    "subject": null,
+    "description": "asdasda",
+    "attachment": "leave_attachments/download.jfif",
+    "status": "PENDING",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "created_at": "2026-08-27T07:42:52.907Z"
+  }
+},
+{
+  "model": "account.emailaddress",
+  "pk": 1,
+  "fields": {
+    "user": [
+      "teacher"
+    ],
+    "email": "rajkurmi8@gmail.com",
+    "verified": true,
+    "primary": true
+  }
+}
+]
