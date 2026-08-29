@@ -17,6 +17,7 @@ urlpatterns = [
     # ==========================================================
     path("student/", views_student.student_home, name="student_home"),
     path("student/attendance/", views_student.student_attendance, name="student_attendance"),
+    path("student/routine/", views_student.student_routine, name="student_routine"),
     path("student/subject/<int:subject_id>/", views_student.student_subject_detail, name="student_subject_detail"),
     path("student/leave/", views_student.student_leave, name="student_leave"),
     path("student/profile/", views_student.student_profile, name="student_profile"),
@@ -37,12 +38,11 @@ urlpatterns = [
     path("attendance/session/<int:session_id>/report/", views_attendance.session_report, name="session_report"),
     path("attendance/session/<int:session_id>/status/set/", views_attendance.set_attendance_status, name="set_attendance_status"),
     path("attendance/scanner/", views_attendance.student_scanner, name="student_scanner"),
-    # Normal-phone-camera flow (§7): the QR encodes an absolute URL to here.
-    # <token> is the base64url-wrapped signed session payload (no secret).
     path("attendance/scan/<str:token>/", views_attendance.attendance_scan, name="attendance_scan"),
 
-    # §14 Manual attendance (admin = any session; teacher = own sessions only)
+    # §14 Manual attendance (admin/subadmin = any session/routine; teacher = own sessions only)
     path("attendance/manual/", views_attendance.manual_attendance_sessions, name="manual_attendance_sessions"),
+    path("attendance/manual/start/", views_attendance.start_manual_session, name="start_manual_session"),
     path("attendance/manual/<int:session_id>/", views_attendance.manual_attendance, name="manual_attendance"),
 
     # APIs
@@ -59,7 +59,11 @@ urlpatterns = [
     
     # User Management
     path('users/', views_users.manage_users_list, name='manage_users_list'),
+    path('users/add/', views_users.add_user, name='add_user'),
+    path('users/<int:user_id>/edit/', views_users.edit_user, name='edit_user'),
     path('users/<int:user_id>/role/', views_users.change_role, name='change_role'),
+    path('users/bulk-delete/', views_users.bulk_delete_users, name='bulk_delete_users'),
+    path('users/teacher/<int:user_id>/remove-subject/<int:subject_id>/', views_users.remove_teacher_subject_permission, name='remove_teacher_subject_permission'),
     path('users/student/new/', views_users.add_student, name='add_student'),
     path('users/student/<int:user_id>/edit/', views_users.edit_student, name='edit_student'),
     path('users/teacher/new/', views_users.add_teacher, name='add_teacher'),
@@ -76,6 +80,7 @@ urlpatterns = [
     # Phase 9 — Custom Admin CRUD (management console)
     # ==========================================================
     path('manage/', views_admin.admin_control_center, name='admin_control_center'),
+    path('manage/bulk-delete/<str:model_name>/', views_admin.bulk_delete_manage, name='admin_bulk_delete'),
 
     path('manage/sections/', views_admin.section_list, name='admin_section_list'),
     path('manage/sections/new/', views_admin.section_create, name='admin_section_create'),
@@ -113,3 +118,4 @@ urlpatterns = [
     path('manage/audit/', views_admin.audit_list, name='admin_audit_list'),
     path('manage/settings/', views_admin.system_settings, name='admin_system_settings'),
 ]
+

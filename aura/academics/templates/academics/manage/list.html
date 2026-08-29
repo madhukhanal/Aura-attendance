@@ -4,57 +4,101 @@
 {% block title %}{{ title }} — AURA{% endblock %}
 
 {% block content %}
-<div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
-  <div>
-    <span class="eyebrow">{% trans "Management" %}</span>
-    <h1 class="h3 mb-1">{{ title }}</h1>
-    {% if subtitle %}<p class="lead mb-0">{{ subtitle }}</p>{% endif %}
+<form method="post" action="{{ bulk_delete_url|default:'' }}" id="bulk-delete-form">
+  {% csrf_token %}
+  <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div>
+      <span class="eyebrow">{% trans "Management" %}</span>
+      <h1 class="h3 mb-1">{{ title }}</h1>
+      {% if subtitle %}<p class="lead mb-0">{{ subtitle }}</p>{% endif %}
+    </div>
+    <div class="d-flex gap-2">
+      {% if bulk_delete_url %}
+        <button type="submit" class="btn btn-outline-danger" id="bulk-delete-btn" data-confirm="{% trans 'Are you sure you want to delete the selected items?' %}">
+          {% trans "Delete Selected" %}
+        </button>
+      {% endif %}
+      {% if create_url %}
+        <a href="{{ create_url }}" class="btn btn-primary">+ {{ create_label|default:_("New") }}</a>
+      {% endif %}
+    </div>
   </div>
-  {% if create_url %}
-    <a href="{{ create_url }}" class="btn btn-primary">+ {{ create_label|default:_("New") }}</a>
-  {% endif %}
-</div>
 
-<div class="card">
-  {% if rows %}
-    <div class="table-responsive">
-      <table class="table table-hover align-middle mb-0">
-        <thead>
-          <tr>
-            {% for h in headers %}<th scope="col">{{ h }}</th>{% endfor %}
-            {% if show_actions %}<th scope="col" class="text-end">{% trans "Actions" %}</th>{% endif %}
-          </tr>
-        </thead>
-        <tbody>
-          {% for row in rows %}
+  <div class="card">
+    {% if rows %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
             <tr>
-              {% for cell in row.cells %}<td>{{ cell }}</td>{% endfor %}
-              {% if show_actions %}
-                <td class="text-end text-nowrap">
-                  {% if row.edit_url %}
-                    <a href="{{ row.edit_url }}" class="btn btn-sm btn-outline-secondary">{% trans "Edit" %}</a>
-                  {% endif %}
-                  {% if row.delete_url %}
-                    <a href="{{ row.delete_url }}" class="btn btn-sm btn-outline-primary">{{ row.delete_label|default:_("Delete") }}</a>
-                  {% endif %}
-                </td>
+              {% if bulk_delete_url %}
+                <th scope="col" style="width: 40px;">
+                  <input type="checkbox" class="form-check-input" id="select-all">
+                </th>
               {% endif %}
+              {% for h in headers %}<th scope="col">{{ h }}</th>{% endfor %}
+              {% if show_actions %}<th scope="col" class="text-end">{% trans "Actions" %}</th>{% endif %}
             </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  {% else %}
-    <div class="card-body">
-      <div class="empty-state">
-        <div class="empty-state__mark" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-        </div>
-        <h5>{{ empty_title }}</h5>
-        <p class="mb-3">{{ empty_text }}</p>
-        {% if create_url %}<a href="{{ create_url }}" class="btn btn-primary btn-sm">+ {{ create_label|default:_("New") }}</a>{% endif %}
+          </thead>
+          <tbody>
+            {% for row in rows %}
+              <tr>
+                {% if bulk_delete_url %}
+                  <td>
+                    <input type="checkbox" name="selected_items" value="{{ row.id }}" class="form-check-input select-item">
+                  </td>
+                {% endif %}
+                {% for cell in row.cells %}<td>{{ cell }}</td>{% endfor %}
+                {% if show_actions %}
+                  <td class="text-end text-nowrap">
+                    {% if row.edit_url %}
+                      <a href="{{ row.edit_url }}" class="btn btn-sm btn-outline-secondary">{% trans "Edit" %}</a>
+                    {% endif %}
+                    {% if row.delete_url %}
+                      <a href="{{ row.delete_url }}" class="btn btn-sm btn-outline-primary">{{ row.delete_label|default:_("Delete") }}</a>
+                    {% endif %}
+                  </td>
+                {% endif %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
       </div>
-    </div>
-  {% endif %}
-</div>
+    {% else %}
+      <div class="card-body">
+        <div class="empty-state">
+          <div class="empty-state__mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          </div>
+          <h5>{{ empty_title }}</h5>
+          <p class="mb-3">{{ empty_text }}</p>
+          {% if create_url %}<a href="{{ create_url }}" class="btn btn-primary btn-sm">+ {{ create_label|default:_("New") }}</a>{% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</form>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const bulkDeleteBtn = document.getElementById('bulk-delete-btn');
+    if (bulkDeleteBtn) {
+      bulkDeleteBtn.addEventListener('click', function(e) {
+        const msg = this.getAttribute('data-confirm');
+        if (msg && !confirm(msg)) {
+          e.preventDefault();
+        }
+      });
+    }
+
+    const selectAll = document.getElementById('select-all');
+    if (selectAll) {
+      selectAll.addEventListener('change', function() {
+        const checkboxes = document.querySelectorAll('.select-item');
+        checkboxes.forEach(function(cb) {
+          cb.checked = selectAll.checked;
+        });
+      });
+    }
+  });
+</script>
 {% endblock %}

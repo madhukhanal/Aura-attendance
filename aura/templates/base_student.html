@@ -58,6 +58,9 @@
               <a class="nav-link {% if url_name == 'student_attendance' or url_name == 'student_subject_detail' %}active{% endif %}" href="{% url 'student_attendance' %}">{% trans "Attendance" %}</a>
             </li>
             <li class="nav-item">
+              <a class="nav-link {% if url_name == 'student_routine' %}active{% endif %}" href="{% url 'student_routine' %}">{% trans "Routine" %}</a>
+            </li>
+            <li class="nav-item">
               <a class="nav-link {% if url_name == 'student_scanner' or url_name == 'attendance_scan' %}active{% endif %}" href="{% url 'student_scanner' %}">{% trans "Scan QR" %}</a>
             </li>
             <li class="nav-item">

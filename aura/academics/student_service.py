@@ -229,8 +229,49 @@ def get_today_classes(student):
             status = "live"
         else:
             status = "finished"
-        rows.append({"routine": routine, "status": status})
     return rows
+
+
+def get_student_full_routine(student):
+    """Full weekly routine/timetable for the student's active section(s) only.
+
+    Includes lecture, lab/practical, and tutorial classes with exact times,
+    grouped by day of the week (1=Monday to 7=Sunday).
+    Strictly isolated: students can NEVER view routines of sections they are not in.
+    """
+    section_ids = _active_section_ids(student)
+    if not section_ids:
+        return []
+
+    routines = (
+        Routine.objects
+        .filter(is_active=True, teaching_group__sections__id__in=section_ids)
+        .select_related("subject", "teaching_group", "teacher")
+        .prefetch_related("teaching_group__sections")
+        .distinct()
+        .order_by("weekday", "start_time")
+    )
+
+    days_map = {
+        1: _("Monday"),
+        2: _("Tuesday"),
+        3: _("Wednesday"),
+        4: _("Thursday"),
+        5: _("Friday"),
+        6: _("Saturday"),
+        7: _("Sunday"),
+    }
+    grouped = []
+    for day_num in range(1, 8):
+        day_routines = [r for r in routines if r.weekday == day_num]
+        if day_routines:
+            grouped.append({
+                "day_num": day_num,
+                "day_name": days_map[day_num],
+                "routines": day_routines
+            })
+    return grouped
+
 
 
 # --------------------------------------------------------------------------

@@ -8,8 +8,8 @@ Creates (idempotently) the smallest set of records needed to walk the full
 professor -> student attendance flow end to end:
 
     Section         F251
-    Teacher         Professor Test   (teacher@test.techspire.edu.np)
-    Student         Student Test     (student@test.techspire.edu.np)
+    Teacher         Professor Test   (teacher@test.local)
+    Student         Student Test     (student@test.local)
     Subject         Data Structures  (CS201)   -- no professor tied to the subject
     Teaching group  Data Structures — F251     (linked to section F251)
     Routine         Professor Test / Data Structures / F251 / TODAY / all-day window
@@ -51,7 +51,7 @@ DEV_PASSWORD = "12345678"
 
 # Dev-only email domain, matching create_dev_users (kept distinct from the
 # production techspire.edu.np domain used for real Google OAuth).
-DEV_DOMAIN = "test.techspire.edu.np"
+DEV_DOMAIN = "test.local"
 
 SECTION_NAME = "F251"
 SUBJECT_CODE = "CS201"
@@ -203,8 +203,8 @@ class Command(BaseCommand):
 
         self.stdout.write("")
         self.stdout.write(self.style.SUCCESS(
-            "Seed complete. Sign in as teacher@test.techspire.edu.np, open your routine and "
-            "click Start Attendance; sign in as student@test.techspire.edu.np to scan."
+            "Seed complete. Sign in as teacher@test.local, open your routine and "
+            "click Start Attendance; sign in as student@test.local to scan."
         ))
         self.stdout.write(self.style.WARNING(
             "Development/local test data only — not for production."

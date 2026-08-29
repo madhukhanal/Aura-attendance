@@ -158,3 +158,17 @@ def student_profile(request):
         "summary": get_student_attendance_summary(request.user),
     }
     return render(request, "academics/students/profile.html", context)
+
+
+@student_required
+def student_routine(request):
+    """Section-restricted weekly class routine view with time for students."""
+    membership = student_service.get_active_membership(request.user)
+    section = membership.section if membership else None
+    routine_days = student_service.get_student_full_routine(request.user)
+
+    return render(request, "academics/students/routine.html", {
+        "section": section,
+        "routine_days": routine_days,
+    })
+

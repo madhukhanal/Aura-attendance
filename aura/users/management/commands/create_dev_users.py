@@ -6,9 +6,9 @@ Creates (or refreshes — the command is idempotent) exactly one account per rol
 so the whole application can be exercised locally with real Django
 authentication, without needing Google OAuth configured:
 
-    ADMIN      admin@test.techspire.edu.np     / 12345678   (staff + superuser)
-    PROFESSOR  teacher@test.techspire.edu.np   / 12345678
-    STUDENT    student@test.techspire.edu.np   / 12345678
+    ADMIN      admin@test.local     / 12345678   (staff + superuser)
+    PROFESSOR  teacher@test.local   / 12345678
+    STUDENT    student@test.local   / 12345678
 
 These are DEVELOPMENT / LOCAL TESTING credentials ONLY:
 
@@ -21,14 +21,16 @@ These are DEVELOPMENT / LOCAL TESTING credentials ONLY:
 * This command is safe to re-run: existing rows are reused and refreshed, never
   duplicated. It touches no migrations and must not be run against production.
 
-The ``test.techspire.edu.np`` email domain is activated so these accounts
-satisfy the institution's allowed-domain restriction out of the box. It is a
-dev-only subdomain, kept distinct from the real ``techspire.edu.np`` domain used
-for production Google OAuth.
+The ``test.local`` email domain is activated so these accounts satisfy the
+local account-domain restriction without overlapping the production
+``techspire.edu.np`` domain used for Google OAuth.
 """
+import sys
+
+from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.core.management.base import BaseCommand
-from django.db import transaction
+from django.core.management.base import BaseCommand, CommandError
+from django.db import connection, transaction
 
 from users.models import AllowedEmailDomain
 
@@ -37,7 +39,7 @@ User = get_user_model()
 DEV_PASSWORD = "12345678"
 
 # Dev-only email domain (kept separate from the production techspire.edu.np).
-DEV_DOMAIN = "test.techspire.edu.np"
+DEV_DOMAIN = "test.local"
 
 # (email, first_name, last_name, role, is_staff, is_superuser)
 # The username is derived from the email localpart (admin / teacher / student).
@@ -51,11 +53,18 @@ DEV_ACCOUNTS = [
 class Command(BaseCommand):
     help = (
         "Create/refresh the local development accounts "
-        "(admin/teacher/student on test.techspire.edu.np). Idempotent. LOCAL DEV ONLY."
+        "(admin/teacher/student on test.local). Idempotent. LOCAL DEV ONLY."
     )
 
     @transaction.atomic
     def handle(self, *args, **options):
+        running_tests = "test" in sys.argv[1:]
+        if connection.vendor != "sqlite" or (not settings.DEBUG and not running_tests):
+            raise CommandError(
+                "Refusing to create development accounts: this command is only "
+                "allowed with DEBUG=True on the local SQLite database."
+            )
+
         # 1. Ensure the dev email domain exists and is active so the accounts
         #    satisfy the allowed-domain restriction.
         domain_obj, created = AllowedEmailDomain.objects.get_or_create(domain=DEV_DOMAIN)
@@ -89,7 +98,7 @@ class Command(BaseCommand):
             verb = "created" if created else "updated"
             self.stdout.write(
                 self.style.SUCCESS(
-                    f"  {verb}: {role:<9} {username:<8} <{email}>  password={DEV_PASSWORD}"
+                    f"  {verb}: {role:<9} {username:<8} <{email}>"
                 )
             )
 

@@ -1,0 +1,79 @@
+{% extends 'base_student.html' %}
+{% load i18n %}
+{% block title %}{% trans "Class Routine" %} — {% trans "Techspire College" %}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 sp-fade">
+  <div>
+    <div class="sp-eyebrow">{% trans "Academic Timetable" %}</div>
+    <h1 class="sp-section-title" style="font-size:1.6rem;">{% trans "My Class Routine" %}</h1>
+    {% if section %}
+      <p class="text-muted mb-0">{% trans "Class schedule for section" %}: <strong>{{ section.name }}</strong> {% if section.semester %}({{ section.semester }}){% endif %}</p>
+    {% endif %}
+  </div>
+</div>
+
+{% if routine_days %}
+  <div class="d-flex flex-column gap-4 sp-fade">
+    {% for day in routine_days %}
+      <div class="sp-card">
+        <div class="sp-card__header bg-light p-3 border-bottom d-flex justify-content-between align-items-center">
+          <h5 class="mb-0 text-primary fw-bold">{{ day.day_name }}</h5>
+          <span class="badge bg-secondary">{{ day.routines|length }} {% trans "Class(es)" %}</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr class="table-light">
+                <th>{% trans "Time" %}</th>
+                <th>{% trans "Subject" %}</th>
+                <th>{% trans "Type" %}</th>
+                <th>{% trans "Group / Section" %}</th>
+                <th>{% trans "Teacher" %}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in day.routines %}
+                <tr>
+                  <td>
+                    <span class="badge bg-primary font-monospace fs-6 px-2 py-1">
+                      {{ r.start_time|time:"H:i" }} – {{ r.end_time|time:"H:i" }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="fw-bold text-dark">{{ r.subject.name }}</div>
+                    <div class="text-muted small font-monospace">{{ r.subject.code }}</div>
+                  </td>
+                  <td>
+                    {% if r.class_type == "Practical" %}
+                      <span class="badge bg-info text-dark">Practical / Lab</span>
+                    {% elif r.class_type == "Tutorial" %}
+                      <span class="badge bg-warning text-dark">Tutorial</span>
+                    {% else %}
+                      <span class="badge bg-success">Lecture</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <span class="badge bg-light text-dark border">{{ r.teaching_group.name }}</span>
+                  </td>
+                  <td>
+                    <span class="text-dark">{{ r.teacher.get_full_name|default:r.teacher.username }}</span>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="sp-card">
+    <div class="sp-empty p-5 text-center">
+      <div class="sp-empty__mark display-4 mb-3">&#128197;</div>
+      <h5>{% trans "No routine found for your section" %}</h5>
+      <p class="text-muted mb-0">{% trans "No active class routines have been scheduled for your section yet. Please contact administration." %}</p>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

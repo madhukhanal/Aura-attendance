@@ -1,117 +1,175 @@
 {% extends "base.html" %}
+{% load i18n %}
 
 {% block content %}
 <div class="container mt-4 mb-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>Manage Users</h2>
-        <div>
-            <a href="{% url 'add_student' %}" class="btn btn-primary">Add Student</a>
-            <a href="{% url 'add_teacher' %}" class="btn btn-secondary">Add Teacher</a>
-        </div>
-    </div>
-
-    <div class="card shadow-sm">
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover mb-0 align-middle">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Name</th>
-                            <th>Email</th>
-                            <th>Role</th>
-                            <th>Academic Info</th>
-                            <th>Status</th>
-                            <th class="text-end">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for user in users %}
-                        <tr>
-                            <td>
-                                <strong>{{ user.first_name }} {{ user.last_name }}</strong>
-                                {% if user.student_profile.student_id %}
-                                    <div class="text-muted small">ID: {{ user.student_profile.student_id }}</div>
-                                {% endif %}
-                            </td>
-                            <td>{{ user.email }}</td>
-                            <td>
-                                {% if user.role == "ADMIN" %}
-                                    <span class="badge bg-danger">Admin</span>
-                                {% elif user.role == "SUBADMIN" %}
-                                    <span class="badge bg-warning text-dark">Sub-admin</span>
-                                {% elif user.role == "PROFESSOR" %}
-                                    <span class="badge bg-info text-dark">Teacher</span>
-                                {% else %}
-                                    <span class="badge bg-primary">Student</span>
-                                {% endif %}
-                            </td>
-                            <td>
-                                {% if user.role == "ALUNO" %}
-                                    {% for membership in user.section_memberships.all %}
-                                        {% if membership.is_active %}
-                                            <span class="badge bg-secondary">{{ membership.section.name }}</span>
-                                            {% if membership.section.semester %}
-                                                <small class="text-muted d-block">{{ membership.section.semester }}</small>
-                                            {% endif %}
-                                        {% endif %}
-                                    {% empty %}
-                                        <span class="text-muted small">No active section</span>
-                                    {% endfor %}
-                                {% elif user.role == "PROFESSOR" %}
-                                    <div class="d-flex flex-wrap gap-1">
-                                    {% for routine in user.routines.all %}
-                                        {% if routine.is_active %}
-                                            <span class="badge border border-secondary text-secondary">{{ routine.subject.code }}</span>
-                                        {% endif %}
-                                    {% empty %}
-                                        <span class="text-muted small">No subjects assigned</span>
-                                    {% endfor %}
-                                    </div>
-                                {% else %}
-                                    <span class="text-muted small">—</span>
-                                {% endif %}
-                            </td>
-                            <td>
-                                {% if user.is_active %}
-                                    <span class="badge bg-success">Active</span>
-                                {% else %}
-                                    <span class="badge bg-secondary">Inactive</span>
-                                {% endif %}
-                            </td>
-                            <td class="text-end">
-                                <div class="btn-group">
-                                    {% if user.role == "ALUNO" %}
-                                        <a href="{% url 'edit_student' user.id %}" class="btn btn-sm btn-outline-primary">Edit</a>
-                                    {% elif user.role == "PROFESSOR" %}
-                                        <a href="{% url 'edit_teacher' user.id %}" class="btn btn-sm btn-outline-primary">Edit</a>
-                                    {% endif %}
-                                    
-                                    <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                                        Role
-                                    </button>
-                                    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                                        {% for role_val, role_name in roles %}
-                                            <li>
-                                                <form method="post" action="{% url 'change_role' user.id %}">
-                                                    {% csrf_token %}
-                                                    <input type="hidden" name="role" value="{{ role_val }}">
-                                                    <button type="submit" class="dropdown-item {% if user.role == role_val %}active{% endif %}" {% if user.role == role_val %}disabled{% endif %}>
-                                                        {{ role_name }}
-                                                    </button>
-                                                </form>
-                                            </li>
-                                        {% endfor %}
-                                    </ul>
-                                </div>
-                            </td>
-                        </tr>
-                        {% empty %}
-                        <tr><td colspan="6" class="text-center py-4 text-muted">No users found.</td></tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+    <form method="post" action="{% url 'bulk_delete_users' %}" id="bulk-delete-users-form">
+        {% csrf_token %}
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <h2>{% trans "Manage Users" %}</h2>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-outline-danger" id="bulk-delete-users-btn" data-confirm="{% trans 'Are you sure you want to delete the selected users?' %}">
+                    {% trans "Delete Selected" %}
+                </button>
+                <a href="{% url 'add_user' %}" class="btn btn-primary">+ {% trans "Add User" %}</a>
             </div>
         </div>
-    </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 40px;">
+                                    <input type="checkbox" class="form-check-input" id="select-all-users">
+                                </th>
+                                <th>{% trans "UID / Name" %}</th>
+                                <th>{% trans "Email" %}</th>
+                                <th>{% trans "Role" %}</th>
+                                <th>{% trans "Academic & Subject Permissions" %}</th>
+                                <th>{% trans "Status" %}</th>
+                                <th class="text-end">{% trans "Actions" %}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users %}
+                            <tr>
+                                <td>
+                                    <input type="checkbox" name="selected_users" value="{{ user.id }}" class="form-check-input select-user-item" {% if user == request.user or user.is_superuser %}disabled{% endif %}>
+                                </td>
+                                <td>
+                                    <strong>{{ user.first_name }} {{ user.last_name }}</strong>
+                                    {% if user.uid %}
+                                        <div class="text-primary small font-monospace">UID: {{ user.uid }}</div>
+                                    {% elif user.student_profile.student_id %}
+                                        <div class="text-muted small">ID: {{ user.student_profile.student_id }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>{{ user.email }}</td>
+                                <td>
+                                    {% if user.role == "ADMIN" %}
+                                        <span class="badge bg-danger">Admin</span>
+                                    {% elif user.role == "SUBADMIN" %}
+                                        <span class="badge bg-warning text-dark">Sub-admin</span>
+                                    {% elif user.role == "PROFESSOR" %}
+                                        <span class="badge bg-info text-dark">Teacher</span>
+                                    {% else %}
+                                        <span class="badge bg-primary">Student</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if user.role == "ALUNO" %}
+                                        {% for membership in user.section_memberships.all %}
+                                            {% if membership.is_active %}
+                                                <span class="badge bg-secondary">{{ membership.section.name }}</span>
+                                                {% if membership.section.semester %}
+                                                    <small class="text-muted d-block">{{ membership.section.semester }}</small>
+                                                {% endif %}
+                                            {% endif %}
+                                        {% empty %}
+                                            <span class="text-muted small">No active section</span>
+                                        {% endfor %}
+                                    {% elif user.role == "PROFESSOR" %}
+                                        <div class="d-flex flex-wrap gap-1 align-items-center">
+                                            {% for subject in user.teaching_subjects.all %}
+                                                <span class="badge bg-light text-dark border border-secondary d-inline-flex align-items-center gap-1">
+                                                    {{ subject.code }}
+                                                    <form method="post" action="{% url 'remove_teacher_subject_permission' user.id subject.id %}" class="d-inline" data-confirm="{% trans 'Remove subject permission for' %} {{ subject.code }}?">
+                                                        {% csrf_token %}
+                                                        <button type="submit" class="btn-close btn-close-xs" aria-label="Remove" style="font-size: 0.5rem;"></button>
+                                                    </form>
+                                                </span>
+                                            {% empty %}
+                                                {% for routine in user.routines.all %}
+                                                    {% if routine.is_active %}
+                                                        <span class="badge bg-light text-dark border border-secondary d-inline-flex align-items-center gap-1">
+                                                            {{ routine.subject.code }}
+                                                            <form method="post" action="{% url 'remove_teacher_subject_permission' user.id routine.subject.id %}" class="d-inline" data-confirm="{% trans 'Remove subject permission for' %} {{ routine.subject.code }}?">
+                                                                {% csrf_token %}
+                                                                <button type="submit" class="btn-close btn-close-xs" aria-label="Remove" style="font-size: 0.5rem;"></button>
+                                                            </form>
+                                                        </span>
+                                                    {% endif %}
+                                                {% empty %}
+                                                    <span class="text-muted small">No subjects assigned</span>
+                                                {% endfor %}
+                                            {% endfor %}
+                                        </div>
+                                    {% else %}
+                                        <span class="text-muted small">—</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if user.is_active %}
+                                        <span class="badge bg-success">Active</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <div class="btn-group">
+                                        <a href="{% url 'edit_user' user.id %}" class="btn btn-sm btn-outline-primary">{% trans "Edit" %}</a>
+                                        
+                                        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                            {% trans "Role" %}
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                            {% for role_val, role_name in roles %}
+                                                <li>
+                                                    <form method="post" action="{% url 'change_role' user.id %}">
+                                                        {% csrf_token %}
+                                                        <input type="hidden" name="role" value="{{ role_val }}">
+                                                        <button type="submit" class="dropdown-item {% if user.role == role_val %}active{% endif %}" {% if user.role == role_val %}disabled{% endif %}>
+                                                            {{ role_name }}
+                                                        </button>
+                                                    </form>
+                                                </li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="7" class="text-center py-4 text-muted">{% trans "No users found." %}</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </form>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const bulkDeleteUsersBtn = document.getElementById('bulk-delete-users-btn');
+        if (bulkDeleteUsersBtn) {
+            bulkDeleteUsersBtn.addEventListener('click', function(e) {
+                const msg = this.getAttribute('data-confirm');
+                if (msg && !confirm(msg)) {
+                    e.preventDefault();
+                }
+            });
+        }
+
+        const selectAllUsers = document.getElementById('select-all-users');
+        if (selectAllUsers) {
+            selectAllUsers.addEventListener('change', function() {
+                const checkboxes = document.querySelectorAll('.select-user-item:not(:disabled)');
+                checkboxes.forEach(function(cb) {
+                    cb.checked = selectAllUsers.checked;
+                });
+            });
+        }
+
+        document.addEventListener('submit', function(e) {
+            const form = e.target;
+            const msg = form.getAttribute('data-confirm');
+            if (msg && !confirm(msg)) {
+                e.preventDefault();
+            }
+        });
+    });
+</script>
 {% endblock %}

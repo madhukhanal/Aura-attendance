@@ -1,8 +1,8 @@
 """
 Tests for the development-only management commands:
 
-  * users/management/commands/create_dev_users.py  — the three role accounts
-    (admin / teacher / student on test.techspire.edu.np), plus the
+    * users/management/commands/create_dev_users.py  — the three role accounts
+        (admin / teacher / student on test.local), plus the
     backward-compatible ``create_test_users`` alias.
   * academics/management/commands/seed_test_data.py — the full end-to-end
     professor→student dataset, built on the same dev accounts.
@@ -33,7 +33,7 @@ from users.models import AllowedEmailDomain, SystemSetting
 User = get_user_model()
 
 DEV_PASSWORD = "12345678"
-DEV_DOMAIN = "test.techspire.edu.np"
+DEV_DOMAIN = "test.local"
 
 
 def _run(command, *args):

@@ -14,6 +14,14 @@ class User(AbstractUser):
         choices=Role.choices,
         default=Role.ALUNO,
     )
+    uid = models.CharField(
+        max_length=50,
+        unique=True,
+        null=True,
+        blank=True,
+        help_text="Unique User ID / Primary Key",
+    )
+
 
     def is_admin(self) -> bool:
         return self.role in (self.Role.ADMIN, self.Role.SUBADMIN) or self.is_superuser

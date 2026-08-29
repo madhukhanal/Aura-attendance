@@ -12,8 +12,33 @@
     {% else %}
       {% trans "Pick one of your sessions to record attendance for a student who could not scan." %}
     {% endif %}
-  </p>
 </div>
+
+{% if is_admin and all_routines %}
+<div class="card mb-4 border-primary">
+  <div class="card-body">
+    <h5 class="card-title text-primary">{% trans "Manual Attendance for Any Subject" %}</h5>
+    <p class="card-text text-muted small">{% trans "Sub-admin and Admin can start manual attendance for any subject routine below." %}</p>
+    <form method="post" action="{% url 'start_manual_session' %}" class="row g-2 align-items-center">
+      {% csrf_token %}
+      <div class="col-md-9">
+        <select name="routine_id" class="form-select" required>
+          <option value="">{% trans "-- Select Subject Routine --" %}</option>
+          {% for r in all_routines %}
+            <option value="{{ r.id }}">
+              {{ r.subject.code }} — {{ r.subject.name }} ({{ r.teaching_group.name }} / {{ r.get_weekday_display }} {{ r.start_time|time:"H:i" }}-{{ r.end_time|time:"H:i" }}) — {{ r.teacher.get_full_name|default:r.teacher.username }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <button type="submit" class="btn btn-primary w-100">{% trans "Open Manual Attendance" %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+
 
 <div class="card">
   <div class="card-body p-0">

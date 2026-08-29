@@ -588,11 +588,9 @@ def _student_sort_key(student):
 def manual_attendance_sessions(request):
     """Session picker for manual attendance (§14).
 
-    Scope follows can_manage_session_attendance: an ADMIN/superuser sees every
+    Scope follows can_manage_session_attendance: an ADMIN/superuser/SUBADMIN sees every
     session (any teacher), while a PROFESSOR sees only the sessions of the
-    classes they teach. Students are denied outright. Active sessions are shown
-    first so "someone couldn't scan right now" is a one-click fix, followed by
-    recent closed sessions for after-the-fact corrections.
+    classes they teach. Students are denied outright.
     """
     user = request.user
     if not (_is_admin(user) or _is_professor(user)):
@@ -607,13 +605,51 @@ def manual_attendance_sessions(request):
         # A teacher only manages their own classes' sessions.
         sessions = sessions.filter(teacher=user)
 
-    # Keep the list practical; the newest sessions are the ones staff correct.
     sessions = list(sessions[:100])
+    all_routines = Routine.objects.filter(is_active=True).select_related("subject", "teaching_group", "teacher").order_by("subject__code") if _is_admin(user) else []
 
     return render(request, "academics/attendance/manual_sessions.html", {
         "sessions": sessions,
+        "all_routines": all_routines,
         "is_admin": _is_admin(user),
     })
+
+
+@login_required
+def start_manual_session(request):
+    """Admin or Sub-admin can start/open manual attendance for ANY subject/routine."""
+    if not _is_admin(request.user):
+        return HttpResponseForbidden(_("Access restricted to administrators and sub-admins."))
+
+    if request.method == "POST":
+        routine_id = request.POST.get("routine_id")
+        routine = get_object_or_404(Routine, id=routine_id)
+        today = timezone.localdate()
+
+        existing = AttendanceSession.objects.filter(
+            routine=routine, start_time__date=today
+        ).order_by('-start_time').first()
+        if existing:
+            return redirect("manual_attendance", session_id=existing.id)
+
+        session = AttendanceSession.objects.create(
+            routine=routine,
+            teacher=routine.teacher,
+            teacher_lat=0.0,
+            teacher_lon=0.0,
+            is_active=True
+        )
+        AuditLog.objects.create(
+            user=request.user,
+            action="MANUAL_SESSION_STARTED",
+            target_model="AttendanceSession",
+            target_id=session.id,
+            details={"routine_id": routine.id, "subject": routine.subject.code}
+        )
+        return redirect("manual_attendance", session_id=session.id)
+
+    return redirect("manual_attendance_sessions")
+
 
 
 @login_required

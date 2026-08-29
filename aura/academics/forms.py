@@ -365,3 +365,90 @@ class LeaveRequestForm(BootstrapFormMixin, forms.ModelForm):
                 cleaned["num_days"] = (end - start).days + 1
         return cleaned
 
+
+class AdminUserForm(BootstrapFormMixin, forms.ModelForm):
+    role = forms.ChoiceField(
+        choices=User.Role.choices,
+        label=_("Role"),
+        initial=User.Role.ALUNO
+    )
+    uid = forms.CharField(
+        max_length=50,
+        required=False,
+        label=_("UID / Identifier"),
+        help_text=_("Optional custom unique identifier / primary key")
+    )
+    section = forms.ModelChoiceField(
+        queryset=Section.objects.all(),
+        required=False,
+        label=_("Section (For Students)")
+    )
+    password = forms.CharField(widget=forms.PasswordInput, required=False, label=_("Password"))
+    password_confirm = forms.CharField(widget=forms.PasswordInput, required=False, label=_("Confirm Password"))
+
+    class Meta:
+        model = User
+        fields = ['first_name', 'last_name', 'email', 'role', 'uid']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not self.instance.pk:
+            self.fields['password'].required = True
+            self.fields['password_confirm'].required = True
+        self._style_widgets()
+
+    def clean_email(self):
+        email = self.cleaned_data.get('email')
+        if email:
+            domain = email.split('@')[-1].lower()
+            if not AllowedEmailDomain.objects.filter(domain=domain, is_active=True).exists():
+                raise ValidationError(_("This email domain is not permitted by the institution."))
+        return email
+
+    def clean_uid(self):
+        uid = self.cleaned_data.get('uid')
+        if uid:
+            query = User.objects.filter(uid=uid)
+            if self.instance and self.instance.pk:
+                query = query.exclude(pk=self.instance.pk)
+            if query.exists():
+                raise ValidationError(_("A user with this UID already exists."))
+        return uid
+
+    def clean(self):
+        cleaned_data = super().clean()
+        password = cleaned_data.get("password")
+        password_confirm = cleaned_data.get("password_confirm")
+        if password or password_confirm:
+            if password != password_confirm:
+                self.add_error('password_confirm', _("Passwords do not match."))
+        return cleaned_data
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        user.username = user.email.split('@')[0]
+        user.role = self.cleaned_data.get("role", User.Role.ALUNO)
+        user.uid = self.cleaned_data.get("uid") or None
+
+        if self.cleaned_data.get("password"):
+            user.set_password(self.cleaned_data["password"])
+        elif not user.pk:
+            user.set_unusable_password()
+
+        if commit:
+            user.save()
+            section = self.cleaned_data.get('section')
+            if user.role == User.Role.ALUNO and section:
+                StudentSectionMembership.objects.filter(student=user, is_active=True).update(is_active=False)
+                StudentSectionMembership.objects.create(student=user, section=section, is_active=True)
+            
+            # Sync with student profile if student
+            if user.role == User.Role.ALUNO and user.uid:
+                from users.models import StudentProfile
+                StudentProfile.objects.update_or_create(
+                    user=user,
+                    defaults={'student_id': user.uid}
+                )
+        return user
+
+

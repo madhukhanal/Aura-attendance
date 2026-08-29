@@ -55,7 +55,7 @@ def _audit(request, action, target_model, target_id=None, details=None):
 
 def _render_list(request, *, title, subtitle, headers, rows,
                  create_url=None, create_label=None, show_actions=True,
-                 empty_title=None, empty_text=None):
+                 empty_title=None, empty_text=None, bulk_delete_url=None):
     return render(request, "academics/manage/list.html", {
         "title": title,
         "subtitle": subtitle,
@@ -66,7 +66,9 @@ def _render_list(request, *, title, subtitle, headers, rows,
         "show_actions": show_actions,
         "empty_title": empty_title or _("Nothing here yet"),
         "empty_text": empty_text or _("Create the first record to get started."),
+        "bulk_delete_url": bulk_delete_url,
     })
+
 
 
 def _render_form(request, *, form, title, subtitle, back_url, submit_label=None):
@@ -100,6 +102,55 @@ def _generic_delete(request, obj, list_url_name, model_label):
         "model_label": model_label,
         "back_url": back_url,
     })
+
+
+@admin_required
+def bulk_delete_manage(request, model_name):
+    """Batch / multi-select delete option for administrative entities."""
+    MODEL_MAP = {
+        "section": (Section, "admin_section_list", "Section"),
+        "subject": (Subject, "admin_subject_list", "Subject"),
+        "group": (TeachingGroup, "admin_teachinggroup_list", "TeachingGroup"),
+        "routine": (Routine, "admin_routine_list", "Routine"),
+        "network": (AllowedNetwork, "admin_network_list", "AllowedNetwork"),
+        "domain": (AllowedEmailDomain, "admin_domain_list", "AllowedEmailDomain"),
+    }
+    if model_name not in MODEL_MAP:
+        messages.error(request, _("Invalid model for bulk delete."))
+        return redirect("admin_control_center")
+
+    model_class, list_url_name, model_label = MODEL_MAP[model_name]
+
+    if request.method == "POST":
+        selected_ids = request.POST.getlist("selected_items")
+        if not selected_ids:
+            messages.warning(request, _("No items selected for deletion."))
+            return redirect(list_url_name)
+
+        deleted_count = 0
+        protected_count = 0
+
+        qs = model_class.objects.filter(id__in=selected_ids)
+        for obj in qs:
+            obj_id, label = obj.pk, str(obj)
+            try:
+                obj.delete()
+                deleted_count += 1
+                _audit(request, f"{model_label.upper()}_BULK_DELETED", model_label, obj_id, {"label": label})
+            except ProtectedError:
+                protected_count += 1
+
+        if deleted_count:
+            messages.success(request, _("Successfully deleted %(count)d %(item)s(s).") % {
+                "count": deleted_count, "item": model_label
+            })
+        if protected_count:
+            messages.error(request, _("%(count)d item(s) could not be deleted because attendance records depend on them.") % {
+                "count": protected_count
+            })
+
+    return redirect(list_url_name)
+
 
 
 # --------------------------------------------------------------------------
@@ -201,6 +252,7 @@ def section_list(request):
     rows = []
     for s in Section.objects.all().order_by("name"):
         rows.append({
+            "id": s.pk,
             "cells": [s.name, s.memberships.filter(is_active=True).count()],
             "edit_url": reverse("admin_section_edit", args=[s.pk]),
             "delete_url": reverse("admin_section_delete", args=[s.pk]),
@@ -210,6 +262,7 @@ def section_list(request):
         subtitle=_("Student cohorts used to group attendance eligibility."),
         headers=[_("Section"), _("Active students")], rows=rows,
         create_url=reverse("admin_section_create"), create_label=_("New section"),
+        bulk_delete_url=reverse("admin_bulk_delete", args=["section"]),
         empty_title=_("No sections yet"),
         empty_text=_("Sections group students so a routine knows who should attend."),
     )
@@ -255,13 +308,13 @@ def subject_list(request):
     rows = []
     qs = Subject.objects.prefetch_related("routines__teacher").order_by("code")
     for s in qs:
-        # Teachers are derived from routines, not a single fixed professor.
         teacher_names = sorted({
             (r.teacher.get_full_name() or r.teacher.username)
             for r in s.routines.all() if r.teacher_id
         })
         taught_by = ", ".join(teacher_names) if teacher_names else _("— Not scheduled yet —")
         rows.append({
+            "id": s.pk,
             "cells": [s.code, s.name, taught_by, s.routines.count()],
             "edit_url": reverse("admin_subject_edit", args=[s.pk]),
             "delete_url": reverse("admin_subject_delete", args=[s.pk]),
@@ -271,6 +324,7 @@ def subject_list(request):
         subtitle=_("Academic courses. Teachers are assigned per routine, so one subject can be taught by several professors."),
         headers=[_("Code"), _("Name"), _("Taught by"), _("Routines")], rows=rows,
         create_url=reverse("admin_subject_create"), create_label=_("New subject"),
+        bulk_delete_url=reverse("admin_bulk_delete", args=["subject"]),
         empty_title=_("No subjects yet"),
         empty_text=_("Create a subject with just a code and name — assign teachers later when you build routines."),
     )
@@ -317,6 +371,7 @@ def teachinggroup_list(request):
     for g in TeachingGroup.objects.prefetch_related("sections", "routines").order_by("name"):
         section_names = ", ".join(g.sections.values_list("name", flat=True)) or "—"
         rows.append({
+            "id": g.pk,
             "cells": [g.name, section_names, g.routines.count()],
             "edit_url": reverse("admin_teachinggroup_edit", args=[g.pk]),
             "delete_url": reverse("admin_teachinggroup_delete", args=[g.pk]),
@@ -326,6 +381,7 @@ def teachinggroup_list(request):
         subtitle=_("Combine one or more sections into a group a routine can target."),
         headers=[_("Name"), _("Sections"), _("Routines")], rows=rows,
         create_url=reverse("admin_teachinggroup_create"), create_label=_("New teaching group"),
+        bulk_delete_url=reverse("admin_bulk_delete", args=["group"]),
         empty_title=_("No teaching groups yet"),
     )
 
@@ -377,6 +433,7 @@ def routine_list(request):
         time_str = f"{r.start_time:%H:%M}–{r.end_time:%H:%M}"
         active = _("Active") if r.is_active else _("Inactive")
         rows.append({
+            "id": r.pk,
             "cells": [f"{r.subject.code}", r.teaching_group.name, teacher,
                       r.get_weekday_display(), time_str, active],
             "edit_url": reverse("admin_routine_edit", args=[r.pk]),
@@ -387,6 +444,7 @@ def routine_list(request):
         subtitle=_("Recurring class slots. A live attendance session is started from a routine."),
         headers=[_("Subject"), _("Group"), _("Teacher"), _("Day"), _("Time"), _("Status")], rows=rows,
         create_url=reverse("admin_routine_create"), create_label=_("New routine"),
+        bulk_delete_url=reverse("admin_bulk_delete", args=["routine"]),
         empty_title=_("No routines yet"),
         empty_text=_("A routine links a teacher, subject and teaching group to a weekly time slot."),
     )
@@ -433,6 +491,7 @@ def network_list(request):
     for n in AllowedNetwork.objects.all().order_by("name"):
         status = _("Active") if n.is_active else _("Disabled")
         rows.append({
+            "id": n.pk,
             "cells": [n.name, n.cidr, status],
             "edit_url": reverse("admin_network_edit", args=[n.pk]),
             "delete_url": reverse("admin_network_delete", args=[n.pk]),
@@ -442,6 +501,7 @@ def network_list(request):
         subtitle=_("IP ranges (CIDR) students may check in from when network verification is on."),
         headers=[_("Name"), _("CIDR"), _("Status")], rows=rows,
         create_url=reverse("admin_network_create"), create_label=_("New network"),
+        bulk_delete_url=reverse("admin_bulk_delete", args=["network"]),
         empty_title=_("No networks configured"),
     )
 
@@ -487,6 +547,7 @@ def domain_list(request):
     for d in AllowedEmailDomain.objects.all().order_by("domain"):
         status = _("Active") if d.is_active else _("Disabled")
         rows.append({
+            "id": d.pk,
             "cells": [d.domain, status],
             "edit_url": reverse("admin_domain_edit", args=[d.pk]),
             "delete_url": reverse("admin_domain_delete", args=[d.pk]),
@@ -496,6 +557,7 @@ def domain_list(request):
         subtitle=_("Only these domains may register or sign in with Google."),
         headers=[_("Domain"), _("Status")], rows=rows,
         create_url=reverse("admin_domain_create"), create_label=_("New domain"),
+        bulk_delete_url=reverse("admin_bulk_delete", args=["domain"]),
         empty_title=_("No domains configured"),
         empty_text=_("Without an allowed domain, new sign-ups will be rejected."),
     )

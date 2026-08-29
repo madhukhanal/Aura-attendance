@@ -1,7 +1,7 @@
 """Backward-compatible alias for :mod:`create_dev_users`.
 
 The canonical dev-account command is now ``create_dev_users`` (admin / teacher /
-student on ``test.techspire.edu.np``, password ``12345678``). This thin wrapper
+student on ``test.local``, password ``12345678``). This thin wrapper
 is kept so existing docs, scripts and muscle memory that call
 ``create_test_users`` still provision the same accounts — there is exactly one
 source of truth for the dev credentials.
