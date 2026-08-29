@@ -135,6 +135,9 @@ class StudentSectionMembership(models.Model):
                 name='unique_active_student_section'
             )
         ]
+        indexes = [
+            models.Index(fields=['student', 'is_active']),
+        ]
 
     def save(self, *args, **kwargs):
         # Automatically deactivate other active sections for this student when creating a new active one
@@ -217,6 +220,12 @@ class AttendanceSession(models.Model):
 
     def __str__(self):
         return f"Session: {self.routine} on {self.date}"
+
+    class Meta:
+        indexes = [
+            models.Index(fields=['teacher', 'start_time']),
+            models.Index(fields=['is_active', 'routine']),
+        ]
 
     # ---- Lifecycle (§4) --------------------------------------------------
     # A session is either ACTIVE (accepting scans) or ENDED (terminal). We keep
@@ -314,6 +323,9 @@ class AttendanceRecord(models.Model):
 
     class Meta:
         unique_together = (('session', 'student'),)
+        indexes = [
+            models.Index(fields=['student', 'status']),
+        ]
 
     def __str__(self):
         return f"{self.student.username} - {self.session} ({self.status})"

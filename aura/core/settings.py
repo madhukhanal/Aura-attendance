@@ -104,9 +104,9 @@ if DATABASE_URL:
             'Run: pip install dj-database-url "psycopg[binary]"'
         ) from exc
     default_db = dj_database_url.parse(DATABASE_URL)
-    # Persistent connections are a sensible Postgres default; only applied when
-    # the URL did not already specify one.
-    default_db.setdefault('CONN_MAX_AGE', int(os.environ.get('DB_CONN_MAX_AGE', '600')))
+    # Persistent connections are a sensible Postgres default; we must overwrite
+    # dj_database_url's default 0 value here.
+    default_db['CONN_MAX_AGE'] = int(os.environ.get('DB_CONN_MAX_AGE', '600'))
     DATABASES = {'default': default_db}
 elif DB_NAME:
     DATABASES = {
@@ -190,6 +190,18 @@ ACCOUNT_EMAIL_VERIFICATION = 'none'
 
 ACCOUNT_ADAPTER = 'users.adapters.DomainRestrictionAdapter'
 SOCIALACCOUNT_ADAPTER = 'users.adapters.DomainRestrictionSocialAdapter'
+
+SOCIALACCOUNT_PROVIDERS = {
+    'google': {
+        'APP': {
+            'client_id': os.environ.get('GOOGLE_CLIENT_ID', ''),
+            'secret': os.environ.get('GOOGLE_CLIENT_SECRET', ''),
+            'key': ''
+        },
+        'SCOPE': ['profile', 'email'],
+        'AUTH_PARAMS': {'access_type': 'online'},
+    }
+}
 
 SITE_ID = 1
 

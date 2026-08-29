@@ -26,9 +26,43 @@ def manage_users_list(request):
     if not _is_admin(request.user):
         return HttpResponseForbidden(_("Access restricted to administrators."))
     
-    students = User.objects.filter(role=User.Role.ALUNO)
-    teachers = User.objects.filter(role=User.Role.PROFESSOR)
-    return render(request, "academics/users/list.html", {"students": students, "teachers": teachers})
+    users = User.objects.prefetch_related(
+        'student_profile', 
+        'section_memberships__section',
+        'routines__subject'
+    ).exclude(is_superuser=True).order_by('first_name', 'last_name')
+    
+    return render(request, "academics/users/list.html", {"users": users, "roles": User.Role.choices})
+
+@login_required
+def change_role(request, user_id):
+    if not _is_admin(request.user):
+        return HttpResponseForbidden(_("Access restricted to administrators."))
+    
+    if request.method == "POST":
+        new_role = request.POST.get('role')
+        target_user = get_object_or_404(User, id=user_id)
+        
+        if target_user == request.user:
+            messages.error(request, _("You cannot change your own role."))
+            return redirect("manage_users_list")
+            
+        if new_role in dict(User.Role.choices):
+            old_role = target_user.role
+            target_user.role = new_role
+            target_user.save()
+            _log_audit(
+                request.user, 
+                "ROLE_CHANGED", 
+                "User", 
+                target_user.id, 
+                {"old_role": old_role, "new_role": new_role}
+            )
+            messages.success(request, _(f"Changed role of {target_user.email} to {new_role}."))
+        else:
+            messages.error(request, _("Invalid role specified."))
+            
+    return redirect("manage_users_list")
 
 
 @login_required

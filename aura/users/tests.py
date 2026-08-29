@@ -115,3 +115,70 @@ class SystemSettingTests(TestCase):
         setting3 = SystemSetting.load()
         self.assertEqual(setting3.gps_radius_meters, 200)
         self.assertEqual(SystemSetting.objects.count(), 1)
+
+
+class GoogleAuthAndRoleTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create(username="admin", role=User.Role.ADMIN)
+        self.prof = User.objects.create(username="prof", email="prof@techspire.edu.np", role=User.Role.PROFESSOR)
+        self.aluno = User.objects.create(username="aluno", email="aluno@techspire.edu.np", role=User.Role.ALUNO)
+        
+    def test_social_login_matching(self):
+        from users.adapters import DomainRestrictionSocialAdapter
+        from allauth.socialaccount.models import SocialLogin, SocialAccount
+        from django.test import RequestFactory
+        
+        request = RequestFactory().get('/accounts/google/login/callback/')
+        account = SocialAccount(provider='google', uid='12345')
+        account.extra_data = {'email': 'prof@techspire.edu.np'}
+        sociallogin = SocialLogin(account=account)
+        
+        adapter = DomainRestrictionSocialAdapter()
+        adapter.pre_social_login(request, sociallogin)
+        
+        self.assertEqual(sociallogin.user.id, self.prof.id)
+        self.assertEqual(sociallogin.user.role, User.Role.PROFESSOR)
+        
+    def test_admin_role_change(self):
+        self.client.force_login(self.admin)
+        from django.urls import reverse
+        response = self.client.post(reverse('change_role', args=[self.prof.id]), {'role': User.Role.SUBADMIN})
+        self.assertEqual(response.status_code, 302)
+        
+        self.prof.refresh_from_db()
+        self.assertEqual(self.prof.role, User.Role.SUBADMIN)
+        
+    def test_student_cannot_change_role(self):
+        self.client.force_login(self.aluno)
+        from django.urls import reverse
+        response = self.client.post(reverse('change_role', args=[self.prof.id]), {'role': User.Role.SUBADMIN})
+        self.assertEqual(response.status_code, 403)
+
+    def test_cannot_change_own_role(self):
+        self.client.force_login(self.admin)
+        from django.urls import reverse
+        response = self.client.post(reverse('change_role', args=[self.admin.id]), {'role': User.Role.SUBADMIN})
+        self.assertEqual(response.status_code, 302)
+        
+        self.admin.refresh_from_db()
+        self.assertEqual(self.admin.role, User.Role.ADMIN)
+        
+    def test_dashboard_redirects(self):
+        from django.urls import reverse
+        
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse('dashboard'))
+        self.assertRedirects(response, reverse('admin_control_center'))
+        
+        self.client.force_login(self.prof)
+        response = self.client.get(reverse('dashboard'))
+        self.assertRedirects(response, reverse('professor_overview'))
+        
+        self.client.force_login(self.aluno)
+        response = self.client.get(reverse('dashboard'))
+        self.assertRedirects(response, reverse('student_home'))
+        
+        subadmin = User.objects.create(username="sub", role=User.Role.SUBADMIN)
+        self.client.force_login(subadmin)
+        response = self.client.get(reverse('dashboard'))
+        self.assertRedirects(response, reverse('admin_control_center'))

@@ -90,9 +90,15 @@ def professor_overview(request):
         else:
             row["session"] = None
             row["session_state"] = "none"
-            # Only startable while inside the scheduled window (server still has
-            # the final say in start_session/get_active_routine).
-            row["action"] = "start" if row["status"] == "live" else "none"
+            # §3: every one of today's classes is startable by name. The card's
+            # button submits THIS routine's id and the server authorizes it
+            # (ownership + scheduled today), so a teacher can start CS302 after
+            # CS301 has ended even when the wall clock is ambiguous or between
+            # windows — the mis-selection that showed the wrong class's report is
+            # gone. The pill (Upcoming/Live/Finished) is only a hint; duplicates
+            # and finished classes are still guarded (one session per routine/day,
+            # and an ended class routes to its report in the branch above).
+            row["action"] = "start"
         row["sections"] = list(r.teaching_group.sections.all())
         row["class_type"] = r.class_type
         today_classes.append(row)

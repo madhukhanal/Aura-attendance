@@ -70,6 +70,7 @@ from academics.models import (
 from academics.services import (
     start_attendance_session, maybe_expire_session, expire_overdue_sessions,
     set_record_status, get_session_attendance, get_eligible_students,
+    remove_manual_attendance,
 )
 from users.models import SystemSetting
 
@@ -675,3 +676,469 @@ class TimezoneAndReportsTests(_TeacherFlowFixture, TestCase):
         self.client.force_login(self.student_a)
         resp = self.client.get(reverse("teacher_report_dashboard"))
         self.assertEqual(resp.status_code, 403)
+
+
+# =====================================================================
+# Two different classes, same teacher, same day (§3/§19) — THE bug fix
+# =====================================================================
+class MultiClassSameDayTests(_TeacherFlowFixture, TestCase):
+    """A teacher who teaches more than one class on the same day must be able to
+    run each as its OWN session, and starting the second must never surface the
+    first's (ended) report. This is the regression lock for the reported bug
+    ("start CS302 -> see CS301's report"): the start flow now identifies the
+    class by routine id and the server authorizes it, instead of resolving one
+    from the wall clock (where two overlapping/all-day routines made .first()
+    win and mis-select)."""
+
+    def setUp(self):
+        self.client = Client()
+        self._build()
+        wd = timezone.localtime().isoweekday()
+
+        # A SECOND class for the same teacher, same day (distinct subject/group).
+        self.subject_b = Subject.objects.create(code="CS102", name="Data Structures")
+        self.tg_b = TeachingGroup.objects.create(name="CS102 Lecture")
+        TeachingGroupSection.objects.create(teaching_group=self.tg_b, section=self.section_a)
+        self.routine_b = Routine.objects.create(
+            teacher=self.teacher, subject=self.subject_b, teaching_group=self.tg_b,
+            weekday=wd, start_time=time(0, 0), end_time=time(23, 59),
+        )
+
+        # A class that belongs to a DIFFERENT teacher (for the ownership check).
+        self.tg_other = TeachingGroup.objects.create(name="CS102 Lecture (other)")
+        TeachingGroupSection.objects.create(teaching_group=self.tg_other, section=self.section_a)
+        self.routine_other = Routine.objects.create(
+            teacher=self.other_teacher, subject=self.subject_b, teaching_group=self.tg_other,
+            weekday=wd, start_time=time(0, 0), end_time=time(23, 59),
+        )
+
+    # ---- service layer ---------------------------------------------------
+    def test_two_classes_same_day_are_independent_sessions(self):
+        a = start_attendance_session(self.teacher, LAT, LON, routine=self.routine)
+        self._end(a)
+        b = start_attendance_session(self.teacher, LAT, LON, routine=self.routine_b)
+        self.assertNotEqual(a.id, b.id)
+        self.assertEqual(b.routine_id, self.routine_b.id)
+        self.assertTrue(b.is_active)
+        # Exactly one session per routine — no cross-contamination.
+        self.assertEqual(AttendanceSession.objects.filter(routine=self.routine).count(), 1)
+        self.assertEqual(AttendanceSession.objects.filter(routine=self.routine_b).count(), 1)
+
+    def test_ended_first_class_and_active_second_class_coexist(self):
+        a = self._end(start_attendance_session(self.teacher, LAT, LON, routine=self.routine))
+        b = start_attendance_session(self.teacher, LAT, LON, routine=self.routine_b)
+        a.refresh_from_db(); b.refresh_from_db()
+        self.assertFalse(a.is_active)   # first stays terminal
+        self.assertTrue(b.is_active)    # second is live
+        self.assertEqual(AttendanceSession.objects.count(), 2)
+
+    def test_second_class_terminal_guard_is_per_routine(self):
+        # Ending B must not resurrect or affect A, and re-starting B is refused.
+        start_attendance_session(self.teacher, LAT, LON, routine=self.routine)
+        b = self._end(start_attendance_session(self.teacher, LAT, LON, routine=self.routine_b))
+        with self.assertRaises(ValidationError) as ctx:
+            start_attendance_session(self.teacher, LAT, LON, routine=self.routine_b)
+        self.assertIn("already ended", str(ctx.exception))
+        self.assertEqual(AttendanceSession.objects.filter(routine=self.routine_b).count(), 1)
+
+    # ---- view layer (the exact reported symptom) -------------------------
+    def test_start_view_starts_named_class_not_the_first(self):
+        # CS301 ran and ENDED earlier today.
+        a = self._end(start_attendance_session(self.teacher, LAT, LON, routine=self.routine))
+        self.client.force_login(self.teacher)
+        # Teacher clicks Start on the SECOND class: the card names routine_b.
+        resp = self.client.post(
+            reverse("start_session"),
+            {"routine_id": self.routine_b.id, "lat": str(LAT), "lon": str(LON)},
+        )
+        self.assertEqual(resp.status_code, 302)
+        b = AttendanceSession.objects.get(routine=self.routine_b)
+        # It must open B's LIVE screen — NEVER redirect to A's report (the bug).
+        self.assertEqual(resp["Location"], reverse("active_session", args=[b.id]))
+        self.assertNotEqual(b.id, a.id)
+        self.assertTrue(b.is_active)
+
+    def test_start_view_routes_to_the_named_classs_own_report_when_ended(self):
+        # If the SECOND class itself already ended today, naming it routes to ITS
+        # report, still never A's.
+        self._end(start_attendance_session(self.teacher, LAT, LON, routine=self.routine))
+        b = self._end(start_attendance_session(self.teacher, LAT, LON, routine=self.routine_b))
+        self.client.force_login(self.teacher)
+        resp = self.client.post(
+            reverse("start_session"),
+            {"routine_id": self.routine_b.id, "lat": str(LAT), "lon": str(LON)},
+        )
+        self.assertEqual(resp.status_code, 302)
+        self.assertEqual(resp["Location"], reverse("session_report", args=[b.id]))
+
+    def test_start_view_refuses_a_routine_this_teacher_does_not_own(self):
+        # §26: the server authorizes the named class; another teacher's routine is
+        # refused and no session is created for it.
+        self.client.force_login(self.teacher)
+        resp = self.client.post(
+            reverse("start_session"),
+            {"routine_id": self.routine_other.id, "lat": str(LAT), "lon": str(LON)},
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertTemplateUsed(resp, "academics/attendance/teacher_dashboard.html")
+        self.assertFalse(
+            AttendanceSession.objects.filter(routine=self.routine_other).exists()
+        )
+
+    def test_start_view_refuses_a_class_not_scheduled_today(self):
+        other_wd = (timezone.localtime().isoweekday() % 7) + 1
+        tg_x = TeachingGroup.objects.create(name="CS102 (other day)")
+        TeachingGroupSection.objects.create(teaching_group=tg_x, section=self.section_a)
+        routine_x = Routine.objects.create(
+            teacher=self.teacher, subject=self.subject_b, teaching_group=tg_x,
+            weekday=other_wd, start_time=time(0, 0), end_time=time(23, 59),
+        )
+        self.client.force_login(self.teacher)
+        resp = self.client.post(
+            reverse("start_session"),
+            {"routine_id": routine_x.id, "lat": str(LAT), "lon": str(LON)},
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertFalse(AttendanceSession.objects.filter(routine=routine_x).exists())
+
+    def test_start_view_without_routine_id_still_works_backward_compatible(self):
+        # Older/plain POSTs (no routine id) must still start via get_active_routine.
+        self.client.force_login(self.teacher)
+        resp = self.client.post(reverse("start_session"), {"lat": str(LAT), "lon": str(LON)})
+        self.assertEqual(resp.status_code, 302)
+        # get_active_routine picks the teacher's first matching routine; a session
+        # is created for it and we land on its live screen.
+        created = AttendanceSession.objects.order_by("start_time").first()
+        self.assertEqual(resp["Location"], reverse("active_session", args=[created.id]))
+
+
+# =====================================================================
+# Manual record REMOVAL — the inverse of a manual add (§6/§19)
+# =====================================================================
+class ManualRemoveServiceTests(_TeacherFlowFixture, TestCase):
+    def setUp(self):
+        self._build()
+
+    def test_owner_removes_manual_record_returns_student_to_absent(self):
+        session = self._start_live()
+        # Mark a previously-absent student present -> a MANUAL record is created.
+        rec = set_record_status(self.teacher, session, self.student_b, "PRESENT")
+        self.assertEqual(rec.method, AttendanceRecord.Method.MANUAL)
+
+        removed = remove_manual_attendance(self.teacher, session, self.student_b)
+        self.assertTrue(removed)
+        self.assertFalse(
+            AttendanceRecord.objects.filter(session=session, student=self.student_b).exists()
+        )
+        self.assertTrue(AuditLog.objects.filter(
+            action="ATTENDANCE_MANUAL_REMOVED", target_id=rec.id
+        ).exists())
+
+    def test_cannot_remove_a_qr_scan(self):
+        # A genuine self-scan is the student's own action and is never erased here.
+        session = self._start_live()
+        self._record(session, self.student_a, "PRESENT", method=AttendanceRecord.Method.QR)
+        with self.assertRaises(ValidationError):
+            remove_manual_attendance(self.teacher, session, self.student_a)
+        self.assertTrue(
+            AttendanceRecord.objects.filter(session=session, student=self.student_a).exists()
+        )
+
+    def test_other_professor_cannot_remove(self):
+        session = self._start_live()
+        set_record_status(self.teacher, session, self.student_b, "PRESENT")  # MANUAL
+        with self.assertRaises(ValidationError):
+            remove_manual_attendance(self.other_teacher, session, self.student_b)
+        self.assertTrue(
+            AttendanceRecord.objects.filter(session=session, student=self.student_b).exists()
+        )
+
+    def test_removing_a_missing_record_raises(self):
+        session = self._start_live()
+        with self.assertRaises(ValidationError):
+            remove_manual_attendance(self.teacher, session, self.student_a)
+
+
+class ManualRemoveViewTests(_TeacherFlowFixture, TestCase):
+    def setUp(self):
+        self.client = Client()
+        self._build()
+
+    def test_remove_action_via_view_removes_manual_record(self):
+        session = self._start_live()
+        set_record_status(self.teacher, session, self.student_b, "PRESENT")  # MANUAL
+        self.client.force_login(self.teacher)
+        resp = self.client.post(
+            reverse("manual_attendance", args=[session.id]),
+            {"action": "remove", "student_id": self.student_b.id},
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertFalse(
+            AttendanceRecord.objects.filter(session=session, student=self.student_b).exists()
+        )
+
+    def test_other_teacher_forbidden_to_remove(self):
+        session = self._start_live()
+        set_record_status(self.teacher, session, self.student_b, "PRESENT")  # MANUAL
+        self.client.force_login(self.other_teacher)
+        resp = self.client.post(
+            reverse("manual_attendance", args=[session.id]),
+            {"action": "remove", "student_id": self.student_b.id},
+        )
+        self.assertEqual(resp.status_code, 403)
+        self.assertTrue(
+            AttendanceRecord.objects.filter(session=session, student=self.student_b).exists()
+        )
+
+
+# =====================================================================
+# Row actions — the compact icon Late + Remove controls (§1/§2/§3/§6)
+#
+# These lock the wiring behind the small per-student action icons added to the
+# management surfaces, and prove the QR-vs-Manual boundary is enforced by the
+# SERVER, not merely hidden in the template:
+#
+#   Manual-attendance page (manual_attendance view)
+#     - action=status flips an existing record PRESENT<->LATE, reusing the same
+#       set_record_status service — a QR scan keeps its method, only its status
+#       changes, and the record is never destroyed (§3).
+#     - action=add with status=LATE creates a MANUAL late record (§1).
+#     - action=remove refuses a genuine QR self-scan server-side (§2).
+#
+#   Report endpoint (set_attendance_status view)
+#     - action=remove deletes a MANUAL record for the owner, but is rejected for
+#       a QR record even when the endpoint is called directly, and forbidden for
+#       another teacher (§2/§26). Rejection preserves the scan.
+#     - A plain status POST with no action still flips status (live-screen fetch
+#       back-compat), so adding the remove branch did not break existing wiring.
+# =====================================================================
+class RowActionManualPageTests(_TeacherFlowFixture, TestCase):
+    """The manual-attendance page's new status/add wiring and its QR guard."""
+
+    def setUp(self):
+        self.client = Client()
+        self._build()
+
+    def _url(self, session):
+        return reverse("manual_attendance", args=[session.id])
+
+    def test_status_action_marks_a_qr_scan_late_without_destroying_it(self):
+        # §3: the Late icon on a QR row must set LATE via set_record_status, NOT
+        # delete-and-recreate. The record stays, its method stays QR, only the
+        # present/late status changes.
+        session = self._start_live()
+        self._record(session, self.student_a, "PRESENT", method=AttendanceRecord.Method.QR)
+        self.client.force_login(self.teacher)
+        resp = self.client.post(
+            self._url(session),
+            {"action": "status", "student_id": self.student_a.id, "status": "LATE"},
+        )
+        self.assertEqual(resp.status_code, 200)
+        rec = AttendanceRecord.objects.get(session=session, student=self.student_a)
+        self.assertEqual(rec.status, "LATE")
+        self.assertEqual(rec.method, AttendanceRecord.Method.QR)  # scan preserved
+
+    def test_status_action_marks_a_late_record_present_again(self):
+        session = self._start_live()
+        set_record_status(self.teacher, session, self.student_b, "LATE")  # MANUAL, LATE
+        self.client.force_login(self.teacher)
+        resp = self.client.post(
+            self._url(session),
+            {"action": "status", "student_id": self.student_b.id, "status": "PRESENT"},
+        )
+        self.assertEqual(resp.status_code, 200)
+        rec = AttendanceRecord.objects.get(session=session, student=self.student_b)
+        self.assertEqual(rec.status, "PRESENT")
+
+    def test_add_with_late_status_creates_a_manual_late_record(self):
+        # §1: the absent-column "mark late" button posts action=add + status=LATE
+        # and must create a MANUAL record already flagged LATE.
+        session = self._start_live()
+        self.client.force_login(self.teacher)
+        resp = self.client.post(
+            self._url(session),
+            {"action": "add", "student_id": self.student_b.id, "status": "LATE"},
+        )
+        self.assertEqual(resp.status_code, 200)
+        rec = AttendanceRecord.objects.get(session=session, student=self.student_b)
+        self.assertEqual(rec.method, AttendanceRecord.Method.MANUAL)
+        self.assertEqual(rec.status, "LATE")
+
+    def test_qr_scan_is_not_removable_via_manual_page(self):
+        # §2: even though the template hides Remove for a QR row, a forged POST
+        # must still be refused server-side; the scan survives.
+        session = self._start_live()
+        self._record(session, self.student_a, "PRESENT", method=AttendanceRecord.Method.QR)
+        self.client.force_login(self.teacher)
+        resp = self.client.post(
+            self._url(session),
+            {"action": "remove", "student_id": self.student_a.id},
+        )
+        self.assertEqual(resp.status_code, 200)  # re-renders with an error message
+        rec = AttendanceRecord.objects.get(session=session, student=self.student_a)
+        self.assertEqual(rec.method, AttendanceRecord.Method.QR)
+
+
+class RowActionReportEndpointTests(_TeacherFlowFixture, TestCase):
+    """The set_attendance_status endpoint's new action=remove branch, plus the
+    security guarantee that a QR scan is never removable through it (§2/§8-C)."""
+
+    def setUp(self):
+        self.client = Client()
+        self._build()
+
+    def _url(self, session):
+        return reverse("set_attendance_status", args=[session.id])
+
+    def test_owner_removes_a_manual_record_via_endpoint(self):
+        session = self._start_live()
+        set_record_status(self.teacher, session, self.student_b, "PRESENT")  # MANUAL
+        self.client.force_login(self.teacher)
+        resp = self.client.post(
+            self._url(session),
+            {"action": "remove", "student_id": self.student_b.id},
+        )
+        self.assertEqual(resp.status_code, 302)
+        self.assertEqual(resp["Location"], reverse("session_report", args=[session.id]))
+        self.assertFalse(
+            AttendanceRecord.objects.filter(session=session, student=self.student_b).exists()
+        )
+
+    def test_qr_scan_remove_is_rejected_server_side_direct_call(self):
+        # §8-C: calling the remove endpoint directly for a QR record is refused by
+        # the SERVER. The non-ajax path routes back to the report and the scan is
+        # left completely intact.
+        session = self._start_live()
+        self._record(session, self.student_a, "PRESENT", method=AttendanceRecord.Method.QR)
+        self.client.force_login(self.teacher)
+        resp = self.client.post(
+            self._url(session),
+            {"action": "remove", "student_id": self.student_a.id},
+        )
+        self.assertEqual(resp.status_code, 302)
+        rec = AttendanceRecord.objects.get(session=session, student=self.student_a)
+        self.assertEqual(rec.method, AttendanceRecord.Method.QR)
+        self.assertEqual(rec.status, "PRESENT")
+
+    def test_qr_scan_remove_is_rejected_server_side_ajax(self):
+        # Same guarantee on the ajax path: a 400 error, record preserved.
+        session = self._start_live()
+        self._record(session, self.student_a, "PRESENT", method=AttendanceRecord.Method.QR)
+        self.client.force_login(self.teacher)
+        resp = self.client.post(
+            self._url(session),
+            {"action": "remove", "student_id": self.student_a.id},
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+        self.assertEqual(resp.status_code, 400)
+        self.assertIn("error", resp.json())
+        self.assertTrue(
+            AttendanceRecord.objects.filter(session=session, student=self.student_a).exists()
+        )
+
+    def test_other_teacher_cannot_remove_via_endpoint(self):
+        # §26: another professor is denied even for a manual record on this class.
+        session = self._start_live()
+        set_record_status(self.teacher, session, self.student_b, "PRESENT")  # MANUAL
+        self.client.force_login(self.other_teacher)
+        resp = self.client.post(
+            self._url(session),
+            {"action": "remove", "student_id": self.student_b.id},
+        )
+        self.assertEqual(resp.status_code, 403)
+        self.assertTrue(
+            AttendanceRecord.objects.filter(session=session, student=self.student_b).exists()
+        )
+
+    def test_plain_status_post_without_action_still_flips_status(self):
+        # Back-compat: the live screen's inline toggle posts only student_id +
+        # status (no action). Adding the remove branch must not break it — the QR
+        # record flips to LATE, method preserved.
+        session = self._start_live()
+        self._record(session, self.student_a, "PRESENT", method=AttendanceRecord.Method.QR)
+        self.client.force_login(self.teacher)
+        resp = self.client.post(
+            self._url(session),
+            {"student_id": self.student_a.id, "status": "LATE"},
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.json().get("status"), "LATE")
+        rec = AttendanceRecord.objects.get(session=session, student=self.student_a)
+        self.assertEqual(rec.status, "LATE")
+        self.assertEqual(rec.method, AttendanceRecord.Method.QR)
+
+
+class RowActionTemplateRenderTests(_TeacherFlowFixture, TestCase):
+    """Rendered-HTML checks (§6/§8-D): Late is always available, Remove appears
+    ONLY for a manual row, and no raw ``{# ... #}`` comment leaks onto the page."""
+
+    def setUp(self):
+        self.client = Client()
+        self._build()
+
+    def test_manual_page_manual_row_exposes_late_and_remove(self):
+        session = self._start_live()
+        set_record_status(self.teacher, session, self.student_b, "PRESENT")  # MANUAL
+        self.client.force_login(self.teacher)
+        resp = self.client.get(reverse("manual_attendance", args=[session.id]))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "Mark as late")
+        self.assertContains(resp, "Remove manual attendance")
+
+    def test_manual_page_qr_rows_expose_late_but_not_remove(self):
+        # Both students present via QR -> the absent column is empty, so any
+        # "Mark as late" control can only come from the QR present rows (§3), and
+        # Remove must be absent because no record is manual (§2).
+        session = self._start_live()
+        self._record(session, self.student_a, "PRESENT", method=AttendanceRecord.Method.QR)
+        self._record(session, self.student_b, "PRESENT", method=AttendanceRecord.Method.QR)
+        self.client.force_login(self.teacher)
+        resp = self.client.get(reverse("manual_attendance", args=[session.id]))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "Mark as late")
+        self.assertNotContains(resp, "Remove manual attendance")
+
+    def test_report_shows_remove_only_for_a_manual_row(self):
+        session = self._start_live()
+        self._record(session, self.student_a, "PRESENT", method=AttendanceRecord.Method.QR)
+        set_record_status(self.teacher, session, self.student_b, "PRESENT")  # MANUAL
+        self.client.force_login(self.teacher)
+        resp = self.client.get(reverse("session_report", args=[session.id]))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "Mark as late")
+        self.assertContains(resp, "Remove manual attendance")
+
+    def test_report_hides_remove_when_every_record_is_a_qr_scan(self):
+        session = self._start_live()
+        self._record(session, self.student_a, "PRESENT", method=AttendanceRecord.Method.QR)
+        self._record(session, self.student_b, "PRESENT", method=AttendanceRecord.Method.QR)
+        self.client.force_login(self.teacher)
+        resp = self.client.get(reverse("session_report", args=[session.id]))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "Mark as late")
+        self.assertNotContains(resp, "Remove manual attendance")
+
+    def test_no_raw_template_comments_render_on_the_page(self):
+        # §4/§8-D: the multi-line {# ... #} blocks that Django renders literally
+        # (its comment lexer is single-line only) were converted to
+        # {% comment %} ... {% endcomment %}. Nothing raw should reach the HTML.
+        session = self._start_live()
+        set_record_status(self.teacher, session, self.student_b, "PRESENT")  # a row to render
+        self.client.force_login(self.teacher)
+
+        manual = self.client.get(reverse("manual_attendance", args=[session.id]))
+        report = self.client.get(reverse("session_report", args=[session.id]))
+        dash = self.client.get(reverse("professor_overview"))
+
+        for resp in (manual, report, dash):
+            self.assertEqual(resp.status_code, 200)
+            # A leaked {# ... #} always begins with the comment-open marker, so
+            # its absence is the precise, non-brittle signal that none rendered.
+            self.assertNotContains(resp, "{#")
+
+        # The exact comment bodies that previously leaked as visible text:
+        self.assertNotContains(manual, "Compact secondary row actions")
+        self.assertNotContains(report, "Teacher-driven status")
+        self.assertNotContains(report, "Present / Late / Absent summary")
+        self.assertNotContains(dash, "One hidden form drives every")

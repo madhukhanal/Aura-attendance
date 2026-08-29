@@ -12,11 +12,18 @@
   </div>
 </div>
 
-{# One hidden form drives every "Start attendance" button. The server decides
-   WHICH class is live right now (get_active_routine) — the client never sends a
-   section/subject/routine id (§26). #}
+{% comment %}
+  One hidden form drives every "Start attendance" button. Each class card
+  supplies its OWN routine id (data-routine-id), which the script copies into
+  this form before submitting. The server then AUTHORIZES that class for this
+  teacher — owned by them and scheduled today (§3/§26). Naming the class on the
+  click is what lets a teacher start any of today's classes reliably, instead of
+  the server guessing which one from the wall clock (the old cause of a class
+  showing another class's report).
+{% endcomment %}
 <form id="startForm" method="post" action="{% url 'start_session' %}" class="d-none">
   {% csrf_token %}
+  <input type="hidden" name="routine_id" id="startRoutineId">
   <input type="hidden" name="lat" id="startLat">
   <input type="hidden" name="lon" id="startLon">
 </form>
@@ -60,7 +67,7 @@
             {% elif c.action == 'report' %}
               <a href="{% url 'session_report' c.session.id %}" class="btn btn-sm btn-outline-secondary">{% trans "View Report" %}</a>
             {% elif c.action == 'start' %}
-              <button type="button" class="btn btn-sm btn-primary" data-start-attendance>{% trans "Start Attendance" %}</button>
+              <button type="button" class="btn btn-sm btn-primary" data-start-attendance data-routine-id="{{ c.routine.id }}">{% trans "Start Attendance" %}</button>
             {% endif %}
           </div>
         </li>
@@ -123,6 +130,10 @@
 
     function startAttendance(btn) {
       errBox.classList.add('d-none');
+      // §3: the card names the class. Copy this button's routine id into the
+      // shared form so the server starts (and authorizes) the RIGHT class —
+      // never a class inferred from the wall clock.
+      document.getElementById('startRoutineId').value = btn.getAttribute('data-routine-id') || '';
       if (!navigator.geolocation) {
         showError("{% trans 'Location is required to start attendance, but this browser does not support geolocation.' %}");
         return;

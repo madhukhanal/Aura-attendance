@@ -59,9 +59,11 @@
   </div>
 </div>
 
-{# Present / Late / Absent summary (§11). Progress ring for the attendance
-   rate (brief) alongside colored stat tiles for the counts. All values come
-   from the existing `summary` context — no view change. #}
+{% comment %}
+  Present / Late / Absent summary (§11). Progress ring for the attendance
+  rate (brief) alongside colored stat tiles for the counts. All values come
+  from the existing `summary` context — no view change.
+{% endcomment %}
 <div class="card mb-4">
   <div class="card-body">
     <div class="row g-4 align-items-center">
@@ -159,37 +161,71 @@
             {% endif %}
 
             {% if can_manage %}
-              {# Teacher-driven status (§11/§15/§25). ABSENT is the absence of a
-                 record, so we never destroy a genuine scan here — only flip
-                 present<->late, or mark an absent-eligible student. #}
-              {% if row.status == 'PRESENT' %}
-                <form method="post" action="{{ set_status_url }}" class="m-0">
-                  {% csrf_token %}
-                  <input type="hidden" name="student_id" value="{{ row.student.id }}">
-                  <input type="hidden" name="status" value="LATE">
-                  <button type="submit" class="btn btn-sm btn-outline-warning">{% trans "Mark late" %}</button>
-                </form>
-              {% elif row.status == 'LATE' %}
-                <form method="post" action="{{ set_status_url }}" class="m-0">
-                  {% csrf_token %}
-                  <input type="hidden" name="student_id" value="{{ row.student.id }}">
-                  <input type="hidden" name="status" value="PRESENT">
-                  <button type="submit" class="btn btn-sm btn-outline-success">{% trans "Mark present" %}</button>
-                </form>
-              {% else %}
-                <form method="post" action="{{ set_status_url }}" class="m-0">
-                  {% csrf_token %}
-                  <input type="hidden" name="student_id" value="{{ row.student.id }}">
-                  <input type="hidden" name="status" value="PRESENT">
-                  <button type="submit" class="btn btn-sm btn-outline-success">{% trans "Present" %}</button>
-                </form>
-                <form method="post" action="{{ set_status_url }}" class="m-0">
-                  {% csrf_token %}
-                  <input type="hidden" name="student_id" value="{{ row.student.id }}">
-                  <input type="hidden" name="status" value="LATE">
-                  <button type="submit" class="btn btn-sm btn-outline-warning">{% trans "Late" %}</button>
-                </form>
-              {% endif %}
+              {% comment %}
+                Teacher-driven status (§11/§15/§25) as compact icon actions.
+                ABSENT is the absence of a record, so we never destroy a genuine
+                scan here — the Present/Late icons only flip status (or mark an
+                absent-eligible student). A Remove icon appears ONLY for a manual
+                record; a QR self-scan has none, and remove_manual_attendance
+                refuses it server-side even if the endpoint is called directly.
+              {% endcomment %}
+              <div class="d-inline-flex align-items-center gap-1">
+                {% if row.status == 'PRESENT' %}
+                  <form method="post" action="{{ set_status_url }}" class="m-0">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="status">
+                    <input type="hidden" name="student_id" value="{{ row.student.id }}">
+                    <input type="hidden" name="status" value="LATE">
+                    <button type="submit" class="btn btn-sm btn-outline-warning d-inline-flex align-items-center px-2"
+                            aria-label="{% trans 'Mark as late' %}" title="{% trans 'Mark as late' %}">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    </button>
+                  </form>
+                {% elif row.status == 'LATE' %}
+                  <form method="post" action="{{ set_status_url }}" class="m-0">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="status">
+                    <input type="hidden" name="student_id" value="{{ row.student.id }}">
+                    <input type="hidden" name="status" value="PRESENT">
+                    <button type="submit" class="btn btn-sm btn-outline-success d-inline-flex align-items-center px-2"
+                            aria-label="{% trans 'Mark as present' %}" title="{% trans 'Mark as present' %}">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                    </button>
+                  </form>
+                {% else %}
+                  <form method="post" action="{{ set_status_url }}" class="m-0">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="status">
+                    <input type="hidden" name="student_id" value="{{ row.student.id }}">
+                    <input type="hidden" name="status" value="PRESENT">
+                    <button type="submit" class="btn btn-sm btn-outline-success d-inline-flex align-items-center px-2"
+                            aria-label="{% trans 'Mark as present' %}" title="{% trans 'Mark as present' %}">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                    </button>
+                  </form>
+                  <form method="post" action="{{ set_status_url }}" class="m-0">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="status">
+                    <input type="hidden" name="student_id" value="{{ row.student.id }}">
+                    <input type="hidden" name="status" value="LATE">
+                    <button type="submit" class="btn btn-sm btn-outline-warning d-inline-flex align-items-center px-2"
+                            aria-label="{% trans 'Mark as late' %}" title="{% trans 'Mark as late' %}">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    </button>
+                  </form>
+                {% endif %}
+                {% if row.record and row.record.method == 'MANUAL' %}
+                  <form method="post" action="{{ set_status_url }}" class="m-0">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="remove">
+                    <input type="hidden" name="student_id" value="{{ row.student.id }}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center px-2"
+                            aria-label="{% trans 'Remove manual attendance' %}" title="{% trans 'Remove manual attendance (returns the student to Absent)' %}">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M10 11v6M14 11v6"/></svg>
+                    </button>
+                  </form>
+                {% endif %}
+              </div>
             {% endif %}
           </div>
         </li>

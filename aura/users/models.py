@@ -5,6 +5,7 @@ from django.conf import settings
 class User(AbstractUser):
     class Role(models.TextChoices):
         ADMIN = "ADMIN", "Admin"
+        SUBADMIN = "SUBADMIN", "Sub-admin"
         PROFESSOR = "PROFESSOR", "Professor"
         ALUNO = "ALUNO", "Student"
 
@@ -15,7 +16,7 @@ class User(AbstractUser):
     )
 
     def is_admin(self) -> bool:
-        return self.role == self.Role.ADMIN or self.is_superuser
+        return self.role in (self.Role.ADMIN, self.Role.SUBADMIN) or self.is_superuser
 
     def is_professor(self) -> bool:
         return self.role == self.Role.PROFESSOR

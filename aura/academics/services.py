@@ -91,8 +91,20 @@ def expire_overdue_sessions(teacher=None):
             expired += 1
     return expired
 
-def start_attendance_session(teacher, teacher_lat, teacher_lon):
-    routine = get_active_routine(teacher)
+def start_attendance_session(teacher, teacher_lat, teacher_lon, routine=None):
+    # §3: the class being started is identified EXPLICITLY by the caller. The
+    # teacher's dashboard click carries the routine id, which the view has already
+    # authorized (owned by this teacher AND scheduled today) before calling here.
+    # Only when no routine is supplied do we fall back to resolving one from the
+    # server clock via get_active_routine — that fallback keeps older callers and
+    # the "smart entry" dashboard working, but it is NO LONGER how the primary
+    # Start button chooses a class. Resolving by wall-clock alone was the root
+    # cause of the reported bug (starting CS302 could land on CS301, because two
+    # of a teacher's routines can match the same instant and .first() wins). With
+    # an explicit routine, "same teacher + different class, same day" reliably
+    # creates two independent sessions. See views_attendance.start_session.
+    if routine is None:
+        routine = get_active_routine(teacher)
     if not routine:
         raise ValidationError("There is no class scheduled for you at this time.")
 
@@ -428,6 +440,54 @@ def mark_manual_attendance(marker, session, student, reason="", status="PRESENT"
         },
     )
     return record
+
+
+def remove_manual_attendance(actor, session, student):
+    """Remove a MANUALLY-added attendance record (§6/§14) — the inverse of
+    mark_manual_attendance.
+
+    Lets an authorized teacher/admin undo an entry they added by hand (e.g. the
+    wrong student was marked), returning that student to ABSENT (the absence of a
+    record). Guardrails:
+
+    * Authorization mirrors manual marking exactly — the owning professor or an
+      admin only; everyone else is denied server-side (§26).
+    * ONLY a record with method=MANUAL is removable. A genuine QR self-scan is
+      never destroyed here (that would rewrite a student's real attendance), so
+      it is refused — an admin can still correct a scan in the Django admin.
+    * A missing record raises a clear ValidationError rather than failing
+      silently.
+
+    Every removal is written to AuditLog (who/when/what) for §6 accountability.
+    """
+    from academics.models import AuditLog
+
+    if not can_manage_session_attendance(actor, session):
+        raise ValidationError("You do not have permission to manage attendance for this class.")
+
+    try:
+        record = AttendanceRecord.objects.get(session=session, student=student)
+    except AttendanceRecord.DoesNotExist:
+        raise ValidationError("There is no attendance record to remove for this student.")
+
+    if record.method != AttendanceRecord.Method.MANUAL:
+        # A real scan is the student's own action — never silently erased.
+        raise ValidationError("Only a manually-added record can be removed; a QR check-in cannot.")
+
+    removed_id = record.id
+    record.delete()
+
+    AuditLog.objects.create(
+        user=actor,
+        action="ATTENDANCE_MANUAL_REMOVED",
+        target_model="AttendanceRecord",
+        target_id=removed_id,
+        details={
+            "session_id": session.id,
+            "student_id": student.id,
+        },
+    )
+    return True
 
 
 def set_record_status(actor, session, student, new_status):

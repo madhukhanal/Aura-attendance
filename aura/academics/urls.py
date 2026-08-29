@@ -59,6 +59,7 @@ urlpatterns = [
     
     # User Management
     path('users/', views_users.manage_users_list, name='manage_users_list'),
+    path('users/<int:user_id>/role/', views_users.change_role, name='change_role'),
     path('users/student/new/', views_users.add_student, name='add_student'),
     path('users/student/<int:user_id>/edit/', views_users.edit_student, name='edit_student'),
     path('users/teacher/new/', views_users.add_teacher, name='add_teacher'),
